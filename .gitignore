@@ -1,0 +1,14 @@
+bin/
+obj/
+dist/
+.config/
+*.user
+.vs/
+.idea/
+TestResults/
+.run/
+.mods/
+.testmods/
+.decomp/
+.sdv-data/
+.cache/

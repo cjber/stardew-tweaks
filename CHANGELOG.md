@@ -1,0 +1,15 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
+
+## [1.0.0] - 2026-12-17
+
+### Added
+
+- Faster tea and age-based bush growth with a `GrowthSpeed` multiplier (default 4x, tea bushes mature in 5 days instead of 20).
+- `tea_growth_status`, `tea_growth_reload` and `tea_growth_set <speed>` console commands.
+- Co-op tea growth sync where the host's switch and speed apply to connected players, with a mismatch warning for clients.
+- Harder fishing with longer bite waits, higher fish difficulty, extra difficulty for rare fish and higher fishing level requirements.
+- Catch summary message after a catch, an `ExcludedFish` list and config validation.
+- Generic Mod Config Menu support with a Tea bush growth section and a Fishing section, both optional.
+- Translation keys for all player-facing text.
