@@ -1,0 +1,280 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
+using StardewModdingAPI;
+using StardewTweaks.Core;
+using StardewValley;
+using StardewValley.Menus;
+using StardewValley.Objects;
+using StardewValley.TerrainFeatures;
+
+namespace StardewTweaks;
+
+/// <summary>Which page of the ledger is showing.</summary>
+public enum LedgerPage
+{
+    Fish,
+    Tea,
+}
+
+/// <summary>One fish line, ready to draw.</summary>
+internal sealed record FishLine(Item Item, string Name, string Difficulty, string Level, bool CanBite, bool Caught);
+
+/// <summary>One tea bush line, ready to draw.</summary>
+internal sealed record TeaLine(string Where, string Status, TeaStage Stage);
+
+/// <summary>A menu listing every fish with its difficulty and level requirement, and every tea bush with when it is ready.</summary>
+public sealed class LedgerMenu : IClickableMenu
+{
+    private const int RowHeight = 84;
+    private const int Margin = 48;
+    private const int HeaderHeight = 168;
+
+    private static readonly Color Ink = new Color(86, 22, 12);
+    private static readonly Color Good = new Color(34, 120, 40);
+    private static readonly Color Bad = new Color(170, 30, 30);
+    private static readonly Color Faint = new Color(120, 90, 60);
+
+    private readonly Func<string, string> text;
+    private readonly string summary;
+    private readonly List<FishLine> fish;
+    private readonly List<TeaLine> tea;
+    private readonly ClickableComponent fishTab = new ClickableComponent(Rectangle.Empty, "fish");
+    private readonly ClickableComponent teaTab = new ClickableComponent(Rectangle.Empty, "tea");
+    private readonly ClickableTextureComponent upArrow = new ClickableTextureComponent(Rectangle.Empty, Game1.mouseCursors, new Rectangle(421, 459, 11, 12), 4f);
+    private readonly ClickableTextureComponent downArrow = new ClickableTextureComponent(Rectangle.Empty, Game1.mouseCursors, new Rectangle(421, 472, 11, 12), 4f);
+    private LedgerPage page;
+    private int scroll;
+    private int visibleRows;
+
+    internal LedgerMenu(Func<string, string> text, IReadOnlyList<FishRow> fishRows, double teaSpeed, LedgerPage page)
+        : base(0, 0, 0, 0, showUpperRightCloseButton: true)
+    {
+        this.text = text;
+        this.page = page;
+        int level = Game1.player.FishingLevel;
+
+        this.fish = fishRows
+            .Where(row => ItemRegistry.Exists("(O)" + row.Id))
+            .Select(row =>
+            {
+                Item item = ItemRegistry.Create("(O)" + row.Id);
+                return new FishLine(
+                    item,
+                    item.DisplayName,
+                    ModText.LedgerDifficulty(text, row),
+                    ModText.LedgerLevel(text, row, level),
+                    row.CanBite(level),
+                    Game1.player.fishCaught.ContainsKey("(O)" + row.Id));
+            })
+            .ToList();
+        int harder = fishRows.Count(row => row.IsHarder && ItemRegistry.Exists("(O)" + row.Id));
+        this.summary = ModText.LedgerFishSummary(text, harder, this.fish.Count, this.fish.Count(line => line.Caught));
+
+        this.tea = FindTeaBushes(text, teaSpeed);
+        this.Layout();
+    }
+
+    private static List<TeaLine> FindTeaBushes(Func<string, string> text, double speed)
+    {
+        var lines = new List<TeaLine>();
+        Utility.ForEachLocation(location =>
+        {
+            bool canBloom = Ledger.CanBloom(location.GetSeason() == Season.Winter, location.IsGreenhouse || !location.IsOutdoors);
+            foreach (Bush bush in location.largeTerrainFeatures.OfType<Bush>().Concat(location.objects.Values.OfType<IndoorPot>().Select(pot => pot.bush.Value)))
+            {
+                if (bush is null || bush.size.Value != Bush.greenTeaBush)
+                    continue;
+                int age = (int)(Game1.stats.DaysPlayed - (uint)bush.datePlanted.Value);
+                TeaStage stage = Ledger.ClassifyTea(age, speed, bush.readyForHarvest(), canBloom);
+                string status = ModText.LedgerTeaStatus(text, stage, Ledger.DaysToMature(age, speed), Ledger.DaysUntilLeaves(Game1.dayOfMonth));
+                Point tile = bush.Tile.ToPoint();
+                lines.Add(new TeaLine(ModText.LedgerTeaWhere(text, location.DisplayName, tile.X, tile.Y), status, stage));
+            }
+            return true;
+        });
+        return lines;
+    }
+
+    public override void gameWindowSizeChanged(Rectangle oldBounds, Rectangle newBounds) => this.Layout();
+
+    private void Layout()
+    {
+        this.width = Math.Min(1100, Game1.uiViewport.Width - 64);
+        this.height = Math.Min(820, Game1.uiViewport.Height - 64);
+        Vector2 origin = Utility.getTopLeftPositionForCenteringOnScreen(this.width, this.height);
+        this.xPositionOnScreen = (int)origin.X;
+        this.yPositionOnScreen = (int)origin.Y;
+        this.initializeUpperRightCloseButton();
+
+        int tabWidth = 190;
+        int tabTop = this.yPositionOnScreen + Margin - 4;
+        this.teaTab.bounds = new Rectangle(this.xPositionOnScreen + this.width - Margin - 56 - tabWidth, tabTop, tabWidth, 56);
+        this.fishTab.bounds = new Rectangle(this.teaTab.bounds.X - tabWidth - 12, tabTop, tabWidth, 56);
+
+        this.visibleRows = Math.Max(1, (this.height - HeaderHeight - Margin) / RowHeight);
+        int arrowX = this.xPositionOnScreen + this.width - Margin - 44;
+        this.upArrow.bounds = new Rectangle(arrowX, this.yPositionOnScreen + HeaderHeight, 44, 48);
+        this.downArrow.bounds = new Rectangle(arrowX, this.yPositionOnScreen + this.height - Margin - 48, 44, 48);
+        this.ClampScroll();
+    }
+
+    private int RowCount => this.page == LedgerPage.Fish ? this.fish.Count : this.tea.Count;
+
+    private void ClampScroll() => this.scroll = Math.Clamp(this.scroll, 0, Math.Max(0, this.RowCount - this.visibleRows));
+
+    private void Show(LedgerPage next)
+    {
+        if (this.page == next)
+            return;
+        this.page = next;
+        this.scroll = 0;
+        Game1.playSound("smallSelect");
+    }
+
+    private void ScrollBy(int rows)
+    {
+        int before = this.scroll;
+        this.scroll += rows;
+        this.ClampScroll();
+        if (this.scroll != before)
+            Game1.playSound("shiny4");
+    }
+
+    public override void receiveLeftClick(int x, int y, bool playSound = true)
+    {
+        if (this.upperRightCloseButton.containsPoint(x, y))
+            this.exitThisMenu(playSound);
+        else if (this.fishTab.containsPoint(x, y))
+            this.Show(LedgerPage.Fish);
+        else if (this.teaTab.containsPoint(x, y))
+            this.Show(LedgerPage.Tea);
+        else if (this.upArrow.containsPoint(x, y))
+            this.ScrollBy(-1);
+        else if (this.downArrow.containsPoint(x, y))
+            this.ScrollBy(1);
+    }
+
+    public override void receiveScrollWheelAction(int direction) => this.ScrollBy(direction > 0 ? -1 : 1);
+
+    public override void receiveKeyPress(Keys key)
+    {
+        if (key == Keys.Down)
+            this.ScrollBy(1);
+        else if (key == Keys.Up)
+            this.ScrollBy(-1);
+        else if (key == Keys.Left)
+            this.Show(LedgerPage.Fish);
+        else if (key == Keys.Right)
+            this.Show(LedgerPage.Tea);
+        else
+            base.receiveKeyPress(key);
+    }
+
+    public override void draw(SpriteBatch b)
+    {
+        b.Draw(Game1.fadeToBlackRect, Game1.graphics.GraphicsDevice.Viewport.Bounds, Color.Black * 0.5f);
+        drawTextureBox(b, Game1.menuTexture, new Rectangle(0, 256, 60, 60), this.xPositionOnScreen, this.yPositionOnScreen, this.width, this.height, Color.White, 1f);
+
+        int left = this.xPositionOnScreen + Margin;
+        Utility.drawTextWithShadow(b, this.text(ModText.LedgerTitleKey), Game1.dialogueFont, new Vector2(left, this.yPositionOnScreen + Margin), Ink);
+        string subtitle = this.page == LedgerPage.Fish
+            ? this.summary
+            : ModText.LedgerTeaSummary(this.text, this.tea.Count, this.tea.Count(line => line.Stage == TeaStage.ReadyToPick));
+        Utility.drawTextWithShadow(b, subtitle, Game1.smallFont, new Vector2(left, this.yPositionOnScreen + Margin + 64), Faint);
+        this.DrawTab(b, this.fishTab, ModText.LedgerTabFishKey, this.page == LedgerPage.Fish);
+        this.DrawTab(b, this.teaTab, ModText.LedgerTabTeaKey, this.page == LedgerPage.Tea);
+
+        if (this.page == LedgerPage.Fish)
+            this.DrawFish(b);
+        else
+            this.DrawTea(b);
+
+        if (this.scroll > 0)
+            this.upArrow.draw(b);
+        if (this.scroll < this.RowCount - this.visibleRows)
+            this.downArrow.draw(b);
+
+        this.upperRightCloseButton.draw(b);
+        this.drawMouse(b);
+    }
+
+    private void DrawTab(SpriteBatch b, ClickableComponent tab, string key, bool selected)
+    {
+        Rectangle area = tab.bounds;
+        drawTextureBox(b, Game1.menuTexture, new Rectangle(0, 256, 60, 60), area.X, area.Y, area.Width, area.Height, selected ? Color.White : Color.White * 0.55f, 0.75f, drawShadow: false);
+        string label = this.text(key);
+        Vector2 size = Game1.smallFont.MeasureString(label);
+        Utility.drawTextWithShadow(b, label, Game1.smallFont, new Vector2(area.Center.X - size.X / 2f, area.Center.Y - size.Y / 2f), selected ? Ink : Faint);
+    }
+
+    private Rectangle RowArea(int index)
+    {
+        int left = this.xPositionOnScreen + Margin;
+        int rowWidth = this.width - Margin * 2 - 56;
+        return new Rectangle(left, this.yPositionOnScreen + HeaderHeight + index * RowHeight, rowWidth, RowHeight - 6);
+    }
+
+    private void DrawRowBackground(SpriteBatch b, Rectangle area, int index)
+    {
+        b.Draw(Game1.staminaRect, area, (index % 2 == 0 ? new Color(120, 70, 20) : new Color(160, 100, 40)) * 0.16f);
+    }
+
+    private void DrawFish(SpriteBatch b)
+    {
+        for (int i = 0; i < this.visibleRows && this.scroll + i < this.fish.Count; i++)
+        {
+            FishLine line = this.fish[this.scroll + i];
+            Rectangle area = this.RowArea(i);
+            this.DrawRowBackground(b, area, i);
+            line.Item.drawInMenu(b, new Vector2(area.X + 8, area.Y + 4), 1f, 1f, 0.9f, StackDrawType.Hide);
+
+            int nameX = area.X + 88;
+            Utility.drawTextWithShadow(b, Fit(line.Name, Game1.dialogueFont, 300), Game1.dialogueFont, new Vector2(nameX, area.Y + 6), Ink);
+            Utility.drawTextWithShadow(b, this.text(line.Caught ? ModText.LedgerFishCaughtKey : ModText.LedgerFishNotCaughtKey), Game1.smallFont, new Vector2(nameX, area.Y + 44), line.Caught ? Good : Faint);
+
+            int columnX = area.X + 430;
+            Utility.drawTextWithShadow(b, line.Difficulty, Game1.smallFont, new Vector2(columnX, area.Y + 24), Ink);
+            Utility.drawTextWithShadow(b, line.Level, Game1.smallFont, new Vector2(columnX + 250, area.Y + 24), line.CanBite ? Good : Bad);
+        }
+    }
+
+    private void DrawTea(SpriteBatch b)
+    {
+        if (this.tea.Count == 0)
+        {
+            Utility.drawTextWithShadow(b, this.text(ModText.LedgerTeaEmptyKey), Game1.dialogueFont, new Vector2(this.xPositionOnScreen + Margin, this.yPositionOnScreen + HeaderHeight + 16), Faint);
+            return;
+        }
+
+        Item sapling = ItemRegistry.Create("(O)251");
+        for (int i = 0; i < this.visibleRows && this.scroll + i < this.tea.Count; i++)
+        {
+            TeaLine line = this.tea[this.scroll + i];
+            Rectangle area = this.RowArea(i);
+            this.DrawRowBackground(b, area, i);
+            sapling.drawInMenu(b, new Vector2(area.X + 8, area.Y + 4), 1f, 1f, 0.9f, StackDrawType.Hide);
+            Utility.drawTextWithShadow(b, Fit(line.Where, Game1.dialogueFont, 380), Game1.dialogueFont, new Vector2(area.X + 88, area.Y + 14), Ink);
+            Color color = line.Stage switch
+            {
+                TeaStage.ReadyToPick => Good,
+                TeaStage.Resting => Faint,
+                _ => Ink,
+            };
+            Utility.drawTextWithShadow(b, line.Status, Game1.smallFont, new Vector2(area.X + 520, area.Y + 24), color);
+        }
+    }
+
+    private static string Fit(string value, SpriteFont font, int maxWidth)
+    {
+        if (font.MeasureString(value).X <= maxWidth)
+            return value;
+        string cut = value;
+        while (cut.Length > 1 && font.MeasureString(cut + "...").X > maxWidth)
+            cut = cut[..^1];
+        return cut + "...";
+    }
+}

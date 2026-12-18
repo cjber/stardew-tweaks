@@ -234,10 +234,24 @@ public sealed class CaptureMod : Mod
                 break;
             case 10:
                 this.TakeScreenshot("gmcm-fishing");
+                this.Next(1);
+                break;
+            case 11:
+                this.PrepareLedgerScene();
+                this.OpenLedger("fish");
+                this.Next(1.5);
+                break;
+            case 12:
+                this.TakeScreenshot("ledger-fish");
+                this.OpenLedger("tea");
+                this.Next(1.5);
+                break;
+            case 13:
+                this.TakeScreenshot("ledger-tea");
                 this.Monitor.Log("capture complete", LogLevel.Info);
                 this.Next(2);
                 break;
-            case 11:
+            case 14:
                 Environment.Exit(0);
                 break;
         }
@@ -517,6 +531,47 @@ public sealed class CaptureMod : Mod
         Game1.player.FacingDirection = 1;
         Game1.player.Halt();
     }
+
+    /// <summary>A lived-in save for the ledger: a few fish caught, tea bushes at several ages across two locations, an early-spring date.</summary>
+    private void PrepareLedgerScene()
+    {
+        Game1.exitActiveMenu();
+        Game1.dayOfMonth = 10;
+        Dictionary<string, string> fishData = this.Helper.GameContent.Load<Dictionary<string, string>>("Data/Fish");
+        string[] caught = { "Sardine", "Anchovy", "Bream", "Sunfish", "Perch", "Carp", "Catfish", "Walleye", "Eel", "Pufferfish" };
+        foreach (KeyValuePair<string, string> entry in fishData)
+        {
+            if (caught.Contains(entry.Value.Split('/')[0]))
+                Game1.player.fishCaught.TryAdd("(O)" + entry.Key, new[] { 2, 30 });
+        }
+
+        Farm farm = Game1.getFarm();
+        int daysPlayed = (int)Game1.stats.DaysPlayed;
+        farm.largeTerrainFeatures.Add(new Bush(new Vector2(60, 20), Bush.greenTeaBush, farm, daysPlayed - 9));
+        farm.largeTerrainFeatures.Add(new Bush(new Vector2(62, 20), Bush.greenTeaBush, farm, daysPlayed - 1));
+        GameLocation forest = Game1.getLocationFromName(TeaLocation);
+        foreach (Bush bush in forest.largeTerrainFeatures.OfType<Bush>().Where(b => b.size.Value == Bush.greenTeaBush && daysPlayed - b.datePlanted.Value == 5))
+            bush.tileSheetOffset.Value = 1;
+    }
+
+    private void OpenLedger(string page)
+    {
+        Game1.exitActiveMenu();
+        // SMAPI 4 cannot run a console command from code, so call the mod's own opener, the one the key and the command use.
+        object mod = Member(this.Helper.ModRegistry.Get(ModId) ?? throw new InvalidOperationException("mod not loaded"), "Mod");
+        System.Reflection.MethodInfo open = mod.GetType().GetMethod("OpenLedger", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+            ?? throw new InvalidOperationException("OpenLedger not found");
+        open.Invoke(mod, new[] { Enum.Parse(open.GetParameters()[0].ParameterType, page, ignoreCase: true) });
+        if (Game1.activeClickableMenu is null)
+            throw new InvalidOperationException("the ledger did not open");
+        if (page == "fish")
+        {
+            for (int i = 0; i < LedgerScroll; i++)
+                Game1.activeClickableMenu.receiveScrollWheelAction(-1);
+        }
+    }
+
+    private const int LedgerScroll = 12;
 
     private void OpenConfigMenu()
     {

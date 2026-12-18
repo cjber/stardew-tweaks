@@ -62,6 +62,31 @@ public static class ModText
     public const string CatchSummaryDifficultyKey = "catch-summary.difficulty";
     public const string CatchSummaryDifficultyWithLevelKey = "catch-summary.difficulty-with-level";
 
+    // Ledger menu text.
+    public const string LedgerTitleKey = "ledger.title";
+    public const string LedgerTabFishKey = "ledger.tab.fish";
+    public const string LedgerTabTeaKey = "ledger.tab.tea";
+    public const string LedgerFishSummaryKey = "ledger.fish.summary";
+    public const string LedgerFishDifficultyKey = "ledger.fish.difficulty";
+    public const string LedgerFishDifficultySameKey = "ledger.fish.difficulty-same";
+    public const string LedgerFishLevelKey = "ledger.fish.level";
+    public const string LedgerFishLevelLockedKey = "ledger.fish.level-locked";
+    public const string LedgerFishCaughtKey = "ledger.fish.caught";
+    public const string LedgerFishNotCaughtKey = "ledger.fish.not-caught";
+    public const string LedgerTeaSummaryKey = "ledger.tea.summary";
+    public const string LedgerTeaEmptyKey = "ledger.tea.empty";
+    public const string LedgerTeaWhereKey = "ledger.tea.where";
+    public const string LedgerTeaGrowingKey = "ledger.tea.growing";
+    public const string LedgerTeaMatureKey = "ledger.tea.mature";
+    public const string LedgerTeaPickedKey = "ledger.tea.picked";
+    public const string LedgerTeaReadyKey = "ledger.tea.ready";
+    public const string LedgerTeaRestingKey = "ledger.tea.resting";
+    public const string CommandLedgerDescriptionKey = "command.ledger.description";
+    public const string MessageLedgerUnavailableKey = "message.ledger-unavailable";
+    public const string ConfigSectionLedgerKey = "config.section.ledger";
+    public const string ConfigLedgerKeyNameKey = "config.ledger-key.name";
+    public const string ConfigLedgerKeyTooltipKey = "config.ledger-key.tooltip";
+
     /// <summary>Every translation key the mod reads.</summary>
     public static readonly string[] RequiredKeys =
     {
@@ -116,7 +141,30 @@ public static class ModText
         HostInvalidKey,
         HostOnlyKey,
         CatchSummaryDifficultyKey,
-        CatchSummaryDifficultyWithLevelKey
+        CatchSummaryDifficultyWithLevelKey,
+        LedgerTitleKey,
+        LedgerTabFishKey,
+        LedgerTabTeaKey,
+        LedgerFishSummaryKey,
+        LedgerFishDifficultyKey,
+        LedgerFishDifficultySameKey,
+        LedgerFishLevelKey,
+        LedgerFishLevelLockedKey,
+        LedgerFishCaughtKey,
+        LedgerFishNotCaughtKey,
+        LedgerTeaSummaryKey,
+        LedgerTeaEmptyKey,
+        LedgerTeaWhereKey,
+        LedgerTeaGrowingKey,
+        LedgerTeaMatureKey,
+        LedgerTeaPickedKey,
+        LedgerTeaReadyKey,
+        LedgerTeaRestingKey,
+        CommandLedgerDescriptionKey,
+        MessageLedgerUnavailableKey,
+        ConfigSectionLedgerKey,
+        ConfigLedgerKeyNameKey,
+        ConfigLedgerKeyTooltipKey
     };
 
     /// <summary>Status line for the active growth speed.</summary>
@@ -210,6 +258,56 @@ public static class ModText
             ("difficulty", difficulty.ToString(CultureInfo.InvariantCulture))
         );
     }
+
+    /// <summary>The ledger's difficulty column: vanilla to scaled when this mod changed it.</summary>
+    public static string LedgerDifficulty(Func<string, string> translate, FishRow row)
+    {
+        return row.Difficulty == row.VanillaDifficulty
+            ? Format(translate(LedgerFishDifficultySameKey), ("value", Number(row.Difficulty)))
+            : Format(translate(LedgerFishDifficultyKey), ("vanilla", Number(row.VanillaDifficulty)), ("scaled", Number(row.Difficulty)));
+    }
+
+    /// <summary>The ledger's level column, noting the player's own level when it is too low.</summary>
+    public static string LedgerLevel(Func<string, string> translate, FishRow row, int fishingLevel)
+    {
+        return Format(
+            translate(row.CanBite(fishingLevel) ? LedgerFishLevelKey : LedgerFishLevelLockedKey),
+            ("level", Number(row.Level)),
+            ("current", Number(fishingLevel)));
+    }
+
+    /// <summary>The ledger's fish header line.</summary>
+    public static string LedgerFishSummary(Func<string, string> translate, int harder, int total, int caught)
+    {
+        return Format(translate(LedgerFishSummaryKey), ("harder", Number(harder)), ("total", Number(total)), ("caught", Number(caught)));
+    }
+
+    /// <summary>The ledger's tea header line.</summary>
+    public static string LedgerTeaSummary(Func<string, string> translate, int count, int ready)
+    {
+        return Format(translate(LedgerTeaSummaryKey), ("count", Number(count)), ("ready", Number(ready)));
+    }
+
+    /// <summary>Where a tea bush stands, as the location and tile.</summary>
+    public static string LedgerTeaWhere(Func<string, string> translate, string location, int x, int y)
+    {
+        return Format(translate(LedgerTeaWhereKey), ("location", location), ("x", Number(x)), ("y", Number(y)));
+    }
+
+    /// <summary>A tea bush's status line.</summary>
+    public static string LedgerTeaStatus(Func<string, string> translate, TeaStage stage, int daysToMature, int? daysUntilLeaves)
+    {
+        return stage switch
+        {
+            TeaStage.Growing => Format(translate(LedgerTeaGrowingKey), ("days", Number(daysToMature))),
+            TeaStage.ReadyToPick => translate(LedgerTeaReadyKey),
+            TeaStage.Resting => translate(LedgerTeaRestingKey),
+            _ when daysUntilLeaves is int days => Format(translate(LedgerTeaMatureKey), ("days", Number(days))),
+            _ => translate(LedgerTeaPickedKey),
+        };
+    }
+
+    private static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
 
     private static string DaysText(double speed)
     {
