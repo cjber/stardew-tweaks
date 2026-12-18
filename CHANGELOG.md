@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- The ledger sizes its columns from the menu width, so a narrow window or a large UI scale no longer overflows; long names end in an ellipsis.
+
 ## [1.0.0] - 2026-12-17
 
 ### Added

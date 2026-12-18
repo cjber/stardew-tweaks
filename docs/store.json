@@ -12,7 +12,7 @@
     {
       "file": "docs/screenshots/tea-bush-growth.png",
       "title": "Tea bushes grow in 5 days",
-      "description": "A tea garden at 4x speed, planted over the last five days: the bushes grow larger from the top left to the bottom right."
+      "description": "A tea garden at 4x speed, planted over the last five days: the top row runs from a sapling planted today to a bush three days old, the bottom row from one four days old to three fully grown bushes in leaf, and a potted bush stands at the end of the path."
     },
     {
       "file": "docs/screenshots/harder-fishing.png",

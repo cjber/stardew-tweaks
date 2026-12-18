@@ -31,6 +31,7 @@ public sealed class CaptureMod : Mod
     private const string FishingLocation = "Beach";
 
     private Point farmerTile;
+    private int? lockedTime;
     private Vector2? cameraCenter;
     private Vector2 bobberSpot;
     private DateTime catchDeadline;
@@ -59,6 +60,14 @@ public sealed class CaptureMod : Mod
         Game1.options.hardwareCursor = true;
         this.HoldBobberBar();
         this.HoldCamera();
+        if (this.lockedTime is int time)
+        {
+            // The clock would otherwise move the light on while the shot is staged.
+            Game1.timeOfDay = time;
+            Game1.gameTimeInterval = 0;
+            // Stardew subtracts the ambient colour from the lit scene: taking away blue and a little green leaves amber.
+            Game1.ambientLight = new Color(0, 40, 110);
+        }
 
         if (!this.loadRequested && Game1.activeClickableMenu is TitleMenu titleMenu)
         {
@@ -240,7 +249,15 @@ public sealed class CaptureMod : Mod
                 break;
             case 1:
                 this.TakeScreenshot("tea-bush-growth");
-                this.Next(1.5);
+                // A second angle, kept beside the gallery shots in the capture folder so the lead is picked from two.
+                this.cameraCenter = new Vector2((this.farmerTile.X + 7) * 64, (this.farmerTile.Y + 1) * 64);
+                this.step = 21;
+                this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(1);
+                break;
+            case 21:
+                this.TakeScreenshot("tea-bush-growth-candidate");
+                this.step = 2;
+                this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(0.5);
                 break;
             case 2:
                 this.PrepareFishingScene();
@@ -378,7 +395,8 @@ public sealed class CaptureMod : Mod
         this.PrepareWindowAndWeather();
         this.ArrangeInventory();
         // Dusk, so the garden is lit golden.
-        Game1.timeOfDay = 1840;
+        Game1.timeOfDay = 1930;
+        this.lockedTime = 1930;
         GameLocation location = Game1.getLocationFromName(TeaLocation);
         Point door = ((Farm)location).GetMainFarmHouseEntry();
         var origin = new Point(door.X - 9, door.Y + 4);
@@ -411,8 +429,13 @@ public sealed class CaptureMod : Mod
                 location.objects.Remove(tile);
                 location.terrainFeatures.Remove(tile);
                 location.largeTerrainFeatures.RemoveWhere(f => f.Tile == tile);
-                if (dy != 1)
-                    location.terrainFeatures.Add(tile, new StardewValley.TerrainFeatures.Grass(StardewValley.TerrainFeatures.Grass.springGrass, 4));
+                // Tilled, watered soil under every bush; a patchy lawn behind the bed and beyond the fence; the path row stays clear.
+                bool bush = dy is 0 or 2 && dx is >= 2 and <= 9;
+                bool lawn = dy < -2 || dy > 3 || dx < -1 && dy != 1;
+                if (bush)
+                    location.terrainFeatures.Add(tile, new StardewValley.TerrainFeatures.HoeDirt(1));
+                else if (lawn && (dx + dy) % 3 == 0)
+                    location.terrainFeatures.Add(tile, new StardewValley.TerrainFeatures.Grass(StardewValley.TerrainFeatures.Grass.springGrass, 2));
             }
         }
         location.resourceClumps.RemoveWhere(clump => clump.Tile.X >= origin.X + left && clump.Tile.X < origin.X + right && clump.Tile.Y >= origin.Y + top && clump.Tile.Y < origin.Y + bottom);
@@ -439,15 +462,15 @@ public sealed class CaptureMod : Mod
             }
         }
 
-        for (int dx = 1; dx <= 10; dx++)
-            location.objects.Add(new Vector2(origin.X + dx, origin.Y + 3), new StardewValley.Fence(new Vector2(origin.X + dx, origin.Y + 3), "322", false));
+        // A fence behind the top row, so no bush stands behind a post.
+        for (int dx = 1; dx <= 8; dx++)
+            location.objects.Add(new Vector2(origin.X + dx, origin.Y - 1), new StardewValley.Fence(new Vector2(origin.X + dx, origin.Y - 1), "322", false));
 
         // A tulip bed at the end of the path.
-        for (int dy = 0; dy <= 2; dy += 2)
         {
             for (int dx = 10; dx <= 11; dx++)
             {
-                var tile = new Vector2(origin.X + dx, origin.Y + dy);
+                var tile = new Vector2(origin.X + dx, origin.Y + 2);
                 location.terrainFeatures.Remove(tile);
                 var dirt = new StardewValley.TerrainFeatures.HoeDirt(1, new Crop("427", (int)tile.X, (int)tile.Y, location));
                 dirt.crop.growCompletely();
@@ -456,7 +479,7 @@ public sealed class CaptureMod : Mod
         }
 
         // A tea bush in a garden pot at the end of the path, in leaf.
-        var potTile = new Vector2(origin.X + 11, origin.Y + 1);
+        var potTile = new Vector2(origin.X + 10, origin.Y + 1);
         location.terrainFeatures.Remove(potTile);
         var pot = new StardewValley.Objects.IndoorPot(potTile) { Location = location };
         pot.bush.Value = new Bush(potTile, Bush.greenTeaBush, location, daysPlayed - 5) { Location = location };
@@ -471,6 +494,7 @@ public sealed class CaptureMod : Mod
 
     private void PrepareFishingScene()
     {
+        this.lockedTime = null;
         Game1.hudMessages.Clear();
         Game1.timeOfDay = 1000;
         // Octopus bites at the Beach in summer, in any weather, so the shot matches the game's own fish data.

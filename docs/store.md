@@ -2,7 +2,7 @@
 
 Faster tea bush growth and harder fishing for Stardew Valley, with a ledger that lists every fish's new difficulty and every tea bush on your farm. Each tweak has its own switch. For Stardew Valley 1.6.15 on SMAPI 4.5.2 or later.
 
-![A row of tea bushes beside the farmhouse at golden hour, from freshly planted to ready to harvest](https://raw.githubusercontent.com/cjber/stardew-tweaks/main/docs/screenshots/tea-bush-growth.png)
+![Two rows of tea bushes along a cobbled path at golden hour, from a freshly planted sapling to bushes in leaf, with a potted tea bush at the end of the path](https://raw.githubusercontent.com/cjber/stardew-tweaks/main/docs/screenshots/tea-bush-growth.png)
 
 *A tea garden at 4x speed, planted over the last five days: the bushes grow larger from the top left to the bottom right.*
 
