@@ -2,5 +2,32 @@
   "name": "Stardew Tweaks",
   "summary": "Speeds up tea bush growth and makes Stardew Valley fishing harder, with a switch for each feature.",
   "categories": ["Gameplay", "Fishing"],
-  "gameVersions": ["1.6.15"]
+  "gameVersions": ["1.6.15"],
+  "gallery": [
+    {
+      "file": "docs/screenshots/tea-bush-growth.png",
+      "title": "Tea bushes grow in 5 days",
+      "description": "Three tea bushes at 4x speed: planted today, 3 days earlier and 5 days earlier from left to right."
+    },
+    {
+      "file": "docs/screenshots/harder-fishing.png",
+      "title": "Harder fishing",
+      "description": "An Octopus on the line in the fishing minigame, with its difficulty raised from 95 to 137."
+    },
+    {
+      "file": "docs/screenshots/catch-summary.png",
+      "title": "Catch summary",
+      "description": "After a catch, a message shows the fish's difficulty and the fishing level it needs."
+    },
+    {
+      "file": "docs/screenshots/gmcm-settings.png",
+      "title": "Tea and fishing settings",
+      "description": "The top of the Stardew Tweaks page in Generic Mod Config Menu."
+    },
+    {
+      "file": "docs/screenshots/gmcm-fishing.png",
+      "title": "More fishing settings",
+      "description": "Fishing level requirements, excluded fish and the catch summary switch."
+    }
+  ]
 }

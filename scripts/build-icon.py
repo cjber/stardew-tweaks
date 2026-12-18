@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Build media/icon-400.png as hand-placed 25x25 pixel art scaled 16x with nearest neighbour.
 
-The icon shows the bundle's two subjects on a plain background: a tea bush on the
-left and a fishing bobber on a line on the right.
+The icon is one subject on a plain background: a full-grown tea bush.
 Run: python3 scripts/build-icon.py
 """
 from pathlib import Path
@@ -20,39 +19,29 @@ PALETTE = {
     "h": (154, 199, 96, 255),    # leaf highlight
     "b": (110, 72, 42, 255),     # stem
     "B": (67, 43, 29, 255),      # stem shadow
-    "r": (196, 58, 48, 255),     # bobber red
-    "R": (238, 110, 88, 255),    # bobber red highlight
-    "w": (242, 238, 222, 255),   # bobber white
-    "g": (184, 186, 176, 255),   # bobber white shade
-    "k": (38, 34, 32, 255),      # bobber outline and line
+    "y": (236, 226, 150, 255),   # new leaf tip
 }
 
 BUSH = [
-    "....ddmmdd...",
-    "..ddmllllmmd.",
-    ".dmllhhhhllmd",
-    ".dmllhhhlllmd",
-    ".dmllhhlllmmd",
-    "dmllllmmllmmd",
-    "dmmlllmmddmmd",
-    ".dmmllmmddmmd",
-    "..dmmmmddmmd.",
-    "...ddmmddmd..",
-    "....dbbbd....",
-    "....bBBbb....",
-    "...bbBBbb....",
-]
-
-BOBBER = [
-    "..kkk..",
-    ".krrrk.",
-    "krRRrrk",
-    "krRrrrk",
-    "krrrrrk",
-    "kwwwwwk",
-    "kwggggk",
-    ".kwwgk.",
-    "..kkk..",
+    "......dddddddd.......",
+    "....ddmmmllllmmdd....",
+    "...dmmllllhhhllmmd...",
+    "..dmllhhhhhhhhllmmd..",
+    ".dmllhhhyhllhhhhllmd.",
+    ".dmlhhhlllllhhhyhlmd.",
+    "dmllhhllmmllllhhhllmd",
+    "dmllhllmmmmllllllllmd",
+    "dmlllllmmdmmmlllllmmd",
+    "dmmllllmmmmdmmllllmmd",
+    "dmmlllmmmmmmmmmlllmmd",
+    ".dmmllmmmmdmmmmllmmd.",
+    ".dmmmmmmmmmmmmmmmmmd.",
+    "..dmmmmmmmmmmmmmmmd..",
+    "...ddmmmmmmmmmmmdd...",
+    ".....ddddbbbddddd....",
+    "........bbBbb........",
+    "........bBBbb........",
+    ".......bbBBbbb.......",
 ]
 
 
@@ -68,9 +57,7 @@ def stamp(grid: list[list[str]], x: int, y: int, rows: list[str], name: str) -> 
 
 def main() -> None:
     grid = [["."] * 25 for _ in range(25)]
-    stamp(grid, 2, 8, BUSH, "bush")
-    stamp(grid, 19, 1, ["k"] * 7, "line")
-    stamp(grid, 16, 8, BOBBER, "bobber")
+    stamp(grid, 2, 3, BUSH, "bush")
 
     canvas = Image.new("RGBA", (25, 25))
     for y, row in enumerate(grid):

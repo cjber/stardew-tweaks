@@ -4,9 +4,9 @@ Speed up tea bush growth and make fishing harder in Stardew Valley. Both tweaks 
 
 For Stardew Valley 1.6.15 on SMAPI 4.5.2 or later.
 
-![Three tea bushes beside the farmhouse on spring 22 at 4x speed, showing the planted, growing and ready-to-harvest stages](https://raw.githubusercontent.com/cjber/stardew-tweaks/main/docs/screenshots/tea-bush-growth.png)
+![Three tea bushes in Cindersap Forest showing the planted, growing and ready-to-harvest stages](https://raw.githubusercontent.com/cjber/stardew-tweaks/main/docs/screenshots/tea-bush-growth.png)
 
-*Three tea bushes beside the farmhouse on spring 22 at 4x speed, planted today, 3 days earlier and 5 days earlier from left to right.*
+*Three tea bushes in Cindersap Forest at 4x speed: planted today, 3 days earlier and 5 days earlier from left to right.*
 
 ## Tea bush growth
 
@@ -24,9 +24,13 @@ In co-op, the host's tea growth switch and speed apply to every connected player
 - After a catch, a short message shows the fish's difficulty and required fishing level. You can turn it off.
 - Fish added by other mods are scaled too. Add fish names or Data/Fish IDs to `ExcludedFish` to keep a fish's vanilla difficulty and level requirement. Bite waits are not set per fish. Crab pots are unchanged.
 
-![A Catfish caught in the rain at the Cindersap Forest pond with the catch summary showing difficulty 108 and fishing level 4](https://raw.githubusercontent.com/cjber/stardew-tweaks/main/docs/screenshots/harder-fishing.png)
+![The fishing minigame with an Octopus at the Beach](https://raw.githubusercontent.com/cjber/stardew-tweaks/main/docs/screenshots/harder-fishing.png)
 
-*A Catfish caught in the rain at the Cindersap Forest pond. The catch summary shows its scaled difficulty of 108 and required fishing level 4.*
+*An Octopus on the line at the Beach in summer. Its minigame difficulty is 137 instead of 95.*
+
+![The catch summary after landing an Octopus, showing difficulty 137 and fishing level 6](https://raw.githubusercontent.com/cjber/stardew-tweaks/main/docs/screenshots/catch-summary.png)
+
+*The catch summary after landing the Octopus: difficulty 137, needs fishing level 6.*
 
 ## Install
 
@@ -42,7 +46,7 @@ Use Generic Mod Config Menu in game, or edit `Mods/StardewTweaks/config.json` wi
 
 ![The top of the Stardew Tweaks settings page in Generic Mod Config Menu, showing tea bush growth and the start of the fishing settings](https://raw.githubusercontent.com/cjber/stardew-tweaks/main/docs/screenshots/gmcm-settings.png)
 
-*The top of the Stardew Tweaks settings page in Generic Mod Config Menu, with the tea bush growth switch and speed and the start of the fishing settings.*
+*The top of the Stardew Tweaks settings page in Generic Mod Config Menu: tea bush growth, bite time and difficulty.*
 
 ### TeaGrowth
 

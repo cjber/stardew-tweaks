@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Launch SMAPI under Xvfb with the built mod and the fixture save, and verify the mod's changes in game.
+# Launch SMAPI under Xvfb with the built mod and a fresh new game, and verify the mod's changes in game.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -21,22 +21,19 @@ DOTNET="$(command -v dotnet)"
 mods="$PWD/.testmods"
 data="$PWD/.sdv-data"
 log="$PWD/.cache/smoke.log"
-slot="CaptureFarm_424242"
 fifo="$PWD/.cache/smoke-stdin"
 
 rm -rf "$mods" "$data"
 rm -f "$fifo" "$log"
-mkdir -p "$mods/StardewTweaks" "$mods/StardewTweaksCapture" "$data/StardewValley/Saves" "$PWD/.cache"
+mkdir -p "$mods/StardewTweaks" "$mods/StardewTweaksCapture" "$data/StardewValley" "$PWD/.cache"
 cp StardewTweaks/bin/Release/net6.0/StardewTweaks.dll StardewTweaks/manifest.json "$mods/StardewTweaks/"
 cp -a StardewTweaks/i18n "$mods/StardewTweaks/"
 cp tests/capture/StardewTweaks.Capture/bin/Release/net6.0/StardewTweaksCapture.dll \
   tests/capture/StardewTweaks.Capture/manifest.json "$mods/StardewTweaksCapture/"
-cp -a "tests/fixtures/save/$slot" "$data/StardewValley/Saves/"
 
 mkfifo "$fifo"
-setsid xvfb-run -a -s "-screen 0 1600x900x24" env \
+setsid xvfb-run -n $((300 + RANDOM % 600)) -a -s "-screen 0 1600x900x24" env \
   XDG_CONFIG_HOME="$data" \
-  ST_CAPTURE_SAVE="$slot" \
   ST_SMOKE=1 \
   SDL_AUDIODRIVER=dummy \
   ALSOFT_DRIVERS=null \
@@ -60,7 +57,7 @@ for _ in $(seq 1 180); do
   sleep 1
 done
 
-if grep -E '\[Stardew Tweaks\] (ERROR|FATAL)|\[Stardew Tweaks Capture\].*(failed|Exception|ERROR)' "$log"; then
+if grep -E '^\[[0-9:]+ (ERROR|FATAL) +Stardew Tweaks' "$data/StardewValley/ErrorLogs/SMAPI-latest.txt"; then
   echo "smoke: SMAPI reported an error" >&2
   exit 1
 fi

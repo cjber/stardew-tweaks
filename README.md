@@ -5,9 +5,9 @@
 
 A Stardew Valley mod with two independent tweaks: tea saplings grow into mature bushes in 5 days instead of 20, and fishing is harder, with longer waits for bites, tougher fish and higher fishing level requirements. Turn either tweak off or adjust it in the mod settings.
 
-![Three tea bushes beside the farmhouse on spring 22 at 4x speed, showing the planted, growing and ready-to-harvest stages](docs/screenshots/tea-bush-growth.png)
+![Three tea bushes in Cindersap Forest showing the planted, growing and ready-to-harvest stages](docs/screenshots/tea-bush-growth.png)
 
-*Three tea bushes beside the farmhouse on spring 22 at 4x speed, planted today, 3 days earlier and 5 days earlier from left to right, showing the planted, growing and ready-to-harvest stages.*
+*Three tea bushes in Cindersap Forest at 4x speed: planted today, 3 days earlier and 5 days earlier from left to right, showing the planted, growing and ready-to-harvest stages.*
 
 ## Prerequisites
 
@@ -48,9 +48,13 @@ Harder fish also need a higher fishing level before they can bite, one level per
 
 After a catch, a short message shows the fish's scaled difficulty and required fishing level. You can turn the message off in the settings.
 
-![A Catfish caught in the rain at the Cindersap Forest pond with the catch summary showing difficulty 108 and fishing level 4](docs/screenshots/harder-fishing.png)
+![The fishing minigame with an Octopus at the Beach](docs/screenshots/harder-fishing.png)
 
-*A Catfish caught in the rain at the Cindersap Forest pond. The catch summary shows its scaled difficulty of 108 and required fishing level 4.*
+*An Octopus on the line at the Beach in summer. Its minigame difficulty is 137 instead of 95.*
+
+![The catch summary after landing an Octopus, showing difficulty 137 and fishing level 6](docs/screenshots/catch-summary.png)
+
+*The catch summary after landing the Octopus: difficulty 137, needs fishing level 6.*
 
 Fish added by other mods are scaled too. Add fish names or Data/Fish IDs to `ExcludedFish` to keep a fish's vanilla difficulty and level requirement. Bite waits are not set per fish. Crab pots are unchanged.
 
@@ -60,7 +64,7 @@ Use Generic Mod Config Menu in game, or edit `Mods/StardewTweaks/config.json` wi
 
 ![The top of the Stardew Tweaks settings page in Generic Mod Config Menu, showing tea bush growth and the start of the fishing settings](docs/screenshots/gmcm-settings.png)
 
-*The top of the Stardew Tweaks settings page in Generic Mod Config Menu, with the tea bush growth switch and speed and the start of the fishing settings.*
+*The top of the Stardew Tweaks settings page in Generic Mod Config Menu: tea bush growth, bite time and difficulty.*
 
 ### TeaGrowth
 
@@ -113,7 +117,7 @@ The game-independent rules live in `Core/` and are covered by the xunit tests in
 
 The mod scales bush age with a Harmony postfix on `Bush.getAge()`, since SMAPI has no event for it; saved `datePlanted` values are never modified. It edits `Data/Fish` through SMAPI's `AssetRequested` event at late priority, changes bite timing with a Harmony postfix on `FishingRod.calculateTimeUntilFishingBite` because SMAPI has no bite timing event, and shows the catch summary from a postfix on `FishingRod.pullFishFromWater`.
 
-The smoke script and `tests/capture/StardewTweaks.Capture` are test-only and are never part of the release zip. They load the fixed save fixture in `tests/fixtures/save` into a repo-local profile. The capture script copies Generic Mod Config Menu from the game install or builds it from a pinned commit for the settings screenshots. GitHub Actions runs the unit tests and workflows checks because the game's files cannot be fetched there; the local gate builds, packages and smokes the mod.
+The smoke script and `tests/capture/StardewTweaks.Capture` are test-only and are never part of the release zip. They start a fresh single-player game with a made-up farmer in a repo-local profile and stage the world at runtime. The capture script copies Generic Mod Config Menu from the game install or builds it from a pinned commit for the settings screenshots. GitHub Actions runs the unit tests and workflows checks because the game's files cannot be fetched there; the local gate builds, packages and smokes the mod.
 
 ## Contributing
 

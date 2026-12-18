@@ -4,7 +4,21 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 if [ -z "${ST_CAPTURE_XVFB:-}" ]; then
-  exec xvfb-run -a -s "-screen 0 1600x900x24" env ST_CAPTURE_XVFB=1 "$0" "$@"
+  # Run the whole capture under its own Xvfb, and forward INT and TERM so nothing outlives this script.
+  setsid xvfb-run -n $((300 + RANDOM % 600)) -a -s "-screen 0 1600x900x24" env ST_CAPTURE_XVFB=1 "$0" "$@" &
+  child=$!
+  stop() {
+    trap - EXIT INT TERM
+    kill -TERM -- "-$child" 2>/dev/null || true
+    wait "$child" 2>/dev/null || true
+  }
+  trap 'stop; exit 130' INT
+  trap 'stop; exit 143' TERM
+  trap stop EXIT
+  rc=0
+  wait "$child" || rc=$?
+  trap - EXIT INT TERM
+  exit "$rc"
 fi
 
 GAME_PATH="${GAME_PATH:-$HOME/.local/share/Steam/steamapps/common/Stardew Valley}"
@@ -26,8 +40,7 @@ GMCM="$CACHE/gmcm/GenericModConfigMenu"
 SHOTS="$CACHE/capture-shots"
 LOG="$CACHE/capture.log"
 FIFO="$CACHE/capture-stdin"
-SAVE_SLOT="CaptureFarm_424242"
-SHOT_NAMES="tea-bush-growth harder-fishing gmcm-settings gmcm-fishing"
+SHOT_NAMES="tea-bush-growth harder-fishing catch-summary gmcm-settings gmcm-fishing"
 
 mkdir -p "$CACHE"
 
@@ -58,40 +71,24 @@ fi
 
 rm -rf "$MODS" "$DATA" "$SHOTS"
 mkdir -p "$MODS/StardewTweaks" "$MODS/StardewTweaksCapture" "$MODS/GenericModConfigMenu" \
-  "$DATA/StardewValley/Saves" "$SHOTS"
+  "$DATA/StardewValley" "$SHOTS"
 cp StardewTweaks/bin/Release/net6.0/StardewTweaks.dll StardewTweaks/manifest.json "$MODS/StardewTweaks/"
 cp -a StardewTweaks/i18n "$MODS/StardewTweaks/"
+# A realistic exclusion list, so the config page shows the Excluded fish box filled in.
+printf '{"Fishing":{"ExcludedFish":["Legend"]}}\n' > "$MODS/StardewTweaks/config.json"
 cp tests/capture/StardewTweaks.Capture/bin/Release/net6.0/StardewTweaksCapture.dll \
   tests/capture/StardewTweaks.Capture/manifest.json "$MODS/StardewTweaksCapture/"
 cp -a "$GMCM/." "$MODS/GenericModConfigMenu/"
-cp -a "tests/fixtures/save/$SAVE_SLOT" "$DATA/StardewValley/Saves/"
-
-# Stage the fixture in spring on day 22 in the repo-local copy only, so tea bushes show their spring growth stages.
-python3 - "$DATA/StardewValley/Saves/$SAVE_SLOT" <<'PY'
-import sys
-from pathlib import Path
-
-directory = Path(sys.argv[1])
-for name in ("CaptureFarm_424242", "SaveGameInfo"):
-    path = directory / name
-    text = path.read_text(encoding="utf-8-sig")
-    text = text.replace("<currentSeason>winter</currentSeason>", "<currentSeason>spring</currentSeason>")
-    text = text.replace("<dayOfMonth>10</dayOfMonth>", "<dayOfMonth>22</dayOfMonth>")
-    path.write_text(text, encoding="utf-8-sig")
-PY
 
 rm -f "$LOG" "$FIFO"
 mkfifo "$FIFO"
 
 export XDG_CONFIG_HOME="$DATA"
-export ST_CAPTURE_SAVE="$SAVE_SLOT"
 export ST_CAPTURE_OUT="$SHOTS"
 export SDL_AUDIODRIVER=dummy
 export ALSOFT_DRIVERS=null
 
-setsid "$GAME_PATH/StardewModdingAPI" --mods-path "$MODS" < "$FIFO" > "$LOG" 2>&1 &
-pid=$!
-exec 3>"$FIFO"
+pid=""
 cleanup() {
   exec 3>&- 2>/dev/null || true
   if kill -0 "$pid" 2>/dev/null; then
@@ -101,7 +98,13 @@ cleanup() {
   fi
   rm -f "$FIFO"
 }
-trap cleanup EXIT INT TERM
+trap cleanup EXIT
+trap "exit 130" INT
+trap "exit 143" TERM
+setsid "$GAME_PATH/StardewModdingAPI" --mods-path "$MODS" < "$FIFO" > "$LOG" 2>&1 &
+pid=$!
+exec 3>"$FIFO"
+
 
 win=""
 for _ in $(seq 1 60); do
@@ -111,6 +114,11 @@ for _ in $(seq 1 60); do
     && xdotool windowsize "$candidate" 1600 900 2>/dev/null; then
     win="$candidate"
     break
+  fi
+  if grep -qE 'Failed to create graphics device|Invalid MIT-MAGIC-COOKIE|Unable to initialize SDL|XOpenDisplay' "$LOG" 2>/dev/null; then
+    echo "capture: game could not open a display" >&2
+    tail -20 "$LOG" >&2
+    exit 1
   fi
   if ! kill -0 "$pid" 2>/dev/null; then break; fi
   sleep 1
@@ -122,7 +130,7 @@ if [ -z "$win" ]; then
 fi
 xdotool windowfocus "$win" 2>/dev/null || true
 sleep 2
-xdotool mousemove 1580 890 2>/dev/null || true
+xdotool mousemove 2 2 2>/dev/null || true
 sleep 1
 
 for _ in $(seq 1 240); do
@@ -131,7 +139,7 @@ for _ in $(seq 1 240); do
   sleep 1
 done
 
-if grep -E '\[Stardew Tweaks\] (ERROR|FATAL)|\[Stardew Tweaks Capture\].*(failed|Exception|ERROR)' "$LOG"; then
+if grep -E '^\[[0-9:]+ (ERROR|FATAL) +Stardew Tweaks' "$DATA/StardewValley/ErrorLogs/SMAPI-latest.txt"; then
   echo "capture: SMAPI reported an error" >&2
   exit 1
 fi

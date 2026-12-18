@@ -13,12 +13,11 @@ using StardewValley.Tools;
 
 namespace StardewTweaks.Capture;
 
-/// <summary>Test-only SMAPI mod that loads a fixed save, checks the mod in game and saves real screenshots on Xvfb.</summary>
+/// <summary>Test-only SMAPI mod that starts a fresh single-player game, stages the world, checks the mod in game and saves real screenshots on Xvfb.</summary>
 public sealed class CaptureMod : Mod
 {
     private const string ModId = "cjber.StardewTweaks";
 
-    private readonly string? saveSlot = Environment.GetEnvironmentVariable("ST_CAPTURE_SAVE");
     private readonly string? outputDir = Environment.GetEnvironmentVariable("ST_CAPTURE_OUT");
     private readonly bool smokeMode = Environment.GetEnvironmentVariable("ST_SMOKE") == "1";
 
@@ -27,20 +26,27 @@ public sealed class CaptureMod : Mod
     private bool saveLoaded;
     private int step;
     private DateTime stepAt;
-    private Point bushOrigin;
-    private int bushRow;
+    private const string TeaLocation = "Forest";
+    private const string FishingLocation = "Beach";
+
+    private Point farmerTile;
+    private Vector2? cameraCenter;
+    private Vector2 bobberSpot;
+    private DateTime catchDeadline;
+    private bool keepBobberBarAlive;
 
     public override void Entry(IModHelper helper)
     {
         helper.Events.GameLoop.GameLaunched += (_, _) =>
-            this.Monitor.Log($"harness started (mode={(this.smokeMode ? "smoke" : "capture")}, save={this.saveSlot ?? "none"})", LogLevel.Info);
+            this.Monitor.Log($"harness started (mode={(this.smokeMode ? "smoke" : "capture")})", LogLevel.Info);
         helper.Events.GameLoop.SaveLoaded += (_, _) =>
         {
             this.saveLoaded = true;
             this.step = 0;
             this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(5);
+            this.StageWorld();
             this.Monitor.Log(
-                $"save loaded; location={Game1.currentLocation?.NameOrUniqueName} tile={Game1.player.TilePoint.X},{Game1.player.TilePoint.Y} season={Game1.currentSeason} day={Game1.dayOfMonth}",
+                $"world ready; location={Game1.currentLocation?.NameOrUniqueName} tile={Game1.player.TilePoint.X},{Game1.player.TilePoint.Y} season={Game1.currentSeason} day={Game1.dayOfMonth}",
                 LogLevel.Info);
         };
         helper.Events.GameLoop.UpdateTicked += (_, _) => this.OnUpdateTicked();
@@ -48,16 +54,29 @@ public sealed class CaptureMod : Mod
 
     private void OnUpdateTicked()
     {
-        if (!this.loadRequested && this.saveSlot is not null && Game1.activeClickableMenu is TitleMenu)
+        // The software cursor is drawn by the game itself and would sit in every screenshot.
+        Game1.options.hardwareCursor = true;
+        this.HoldBobberBar();
+        this.HoldCamera();
+
+        if (!this.loadRequested && Game1.activeClickableMenu is TitleMenu titleMenu)
         {
             if (this.titleSeenAt == default)
                 this.titleSeenAt = DateTime.UtcNow;
             if (DateTime.UtcNow - this.titleSeenAt < TimeSpan.FromSeconds(2))
                 return;
             this.loadRequested = true;
-            this.Monitor.Log($"loading save {this.saveSlot}", LogLevel.Info);
-            Game1.exitActiveMenu();
-            SaveGame.Load(this.saveSlot);
+            this.Monitor.Log("starting a new game", LogLevel.Info);
+            Game1.player.Name = "Ada";
+            Game1.player.displayName = "Ada";
+            Game1.player.farmName.Value = "Juniper";
+            Game1.player.favoriteThing.Value = "Tea";
+            Game1.player.isCustomized.Value = true;
+            Game1.whichFarm = 0;
+            Game1.startingGameSeed = 424242UL;
+            titleMenu.createdNewCharacter(skipIntro: true);
+            // Nothing is ever written to disk.
+            Game1.saveOnNewDay = false;
             return;
         }
 
@@ -76,6 +95,32 @@ public sealed class CaptureMod : Mod
             this.Monitor.Log($"harness step {this.step} failed: {ex}", LogLevel.Error);
             Environment.Exit(1);
         }
+    }
+
+    /// <summary>Sets the date and the items every shot and check relies on, on top of the fresh game.</summary>
+    private void StageWorld()
+    {
+        Game1.currentSeason = "spring";
+        Game1.dayOfMonth = 22;
+        Game1.year = 1;
+        Game1.setGraphicsForSeason();
+        Game1.stats.DaysPlayed = 100;
+        Game1.player.fishingLevel.Value = 6;
+        Game1.player.addItemToInventory(new FishingRod());
+        // A new game scatters weeds, twigs and stones across the forest; the tea row needs open grass.
+        Game1.getLocationFromName(TeaLocation).objects.Clear();
+        // The new-player controls panel is shown until the game's own tutorial flags are set.
+        Game1.player.mailReceived.Add("button_tut_1");
+        Game1.player.mailReceived.Add("button_tut_2");
+        for (int i = Game1.onScreenMenus.Count - 1; i >= 0; i--)
+            if (Game1.onScreenMenus[i] is ButtonTutorialMenu)
+                Game1.onScreenMenus.RemoveAt(i);
+        // An earlier catch of the shot fish, so the catch shows no first-catch banner or new record.
+        Game1.player.fishCaught.Add("(O)" + this.FindFish().Key, new[] { 3, 40 });
+        // Warping into a shot location must not start one of its story events.
+        foreach (string location in new[] { TeaLocation, FishingLocation })
+            foreach (string key in this.Helper.GameContent.Load<Dictionary<string, string>>("Data/Events/" + location).Keys)
+                Game1.player.eventsSeen.Add(key.Split('/')[0]);
     }
 
     private void RunSmokeStep()
@@ -132,51 +177,76 @@ public sealed class CaptureMod : Mod
         {
             case 0:
                 this.PrepareTeaScene();
-                this.step = 1;
-                this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(3);
+                this.Next(3);
                 break;
             case 1:
                 this.TakeScreenshot("tea-bush-growth");
-                this.step = 2;
-                this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(1.5);
+                this.Next(1.5);
                 break;
             case 2:
                 this.PrepareFishingScene();
-                this.step = 3;
-                this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(2.5);
+                this.Next(2.5);
                 break;
             case 3:
-                this.TriggerCatfishCatch();
-                this.step = 4;
-                this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(1);
+                this.StartBobberBar();
+                this.Next(2);
                 break;
             case 4:
                 this.TakeScreenshot("harder-fishing");
-                this.step = 5;
-                this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(1.5);
+                this.keepBobberBarAlive = false;
+                this.EndFishingMinigame();
+                this.Next(1);
                 break;
             case 5:
-                this.PrepareMenuScene();
-                this.OpenConfigMenu();
-                this.step = 6;
-                this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(3);
+                this.TriggerFishCatch();
+                this.Next(1);
                 break;
             case 6:
-                this.TakeScreenshot("gmcm-settings");
-                Game1.activeClickableMenu?.receiveScrollWheelAction(-10000);
-                this.step = 7;
-                this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(2);
+                // Wait until the fish has landed and the farmer holds it up.
+                if (Game1.player.CurrentTool is FishingRod { fishCaught: false })
+                {
+                    if (DateTime.UtcNow > this.catchDeadline)
+                        throw new InvalidOperationException("the fish was never landed");
+                    this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(0.3);
+                    break;
+                }
+                this.step = 61;
+                this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(0.7);
+                break;
+            case 61:
+                this.TakeScreenshot("catch-summary");
+                this.step = 6;
+                this.Next(1);
                 break;
             case 7:
-                this.TakeScreenshot("gmcm-fishing");
-                this.Monitor.Log("capture complete", LogLevel.Info);
-                this.step = 8;
-                this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(2);
+                this.PrepareMenuScene();
+                this.OpenConfigMenu();
+                this.Next(3);
                 break;
             case 8:
+                this.ShowConfigRows(top: true);
+                this.Next(1);
+                break;
+            case 9:
+                this.TakeScreenshot("gmcm-settings");
+                this.ShowConfigRows(top: false);
+                this.Next(1);
+                break;
+            case 10:
+                this.TakeScreenshot("gmcm-fishing");
+                this.Monitor.Log("capture complete", LogLevel.Info);
+                this.Next(2);
+                break;
+            case 11:
                 Environment.Exit(0);
                 break;
         }
+    }
+
+    private void Next(double seconds)
+    {
+        this.step++;
+        this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(seconds);
     }
 
     private void PrepareWindowAndWeather()
@@ -185,6 +255,7 @@ public sealed class CaptureMod : Mod
         Game1.options.showClearBackgrounds = true;
         Game1.options.snappyMenus = false;
         Game1.options.gamepadControls = false;
+        Game1.player.Money = 12480;
         Game1.timeOfDay = 1000;
         Game1.isRaining = false;
         Game1.isSnowing = false;
@@ -218,59 +289,69 @@ public sealed class CaptureMod : Mod
         }
     }
 
+    /// <summary>Keeps the camera on a fixed point so the staged row sits in the middle of the frame.</summary>
+    private void HoldCamera()
+    {
+        GameLocation? location = Game1.currentLocation;
+        Game1.viewportFreeze = this.cameraCenter.HasValue && location is not null;
+        if (this.cameraCenter is not Vector2 center || location is null)
+            return;
+        Game1.viewport.X = Math.Clamp((int)center.X - Game1.viewport.Width / 2, 0, Math.Max(0, location.Map.DisplayWidth - Game1.viewport.Width));
+        Game1.viewport.Y = Math.Clamp((int)center.Y - Game1.viewport.Height / 2, 0, Math.Max(0, location.Map.DisplayHeight - Game1.viewport.Height));
+    }
+
     private void PrepareTeaScene()
     {
         this.PrepareWindowAndWeather();
         this.ArrangeInventory();
-        Farm farm = Game1.getFarm();
-        this.bushOrigin = this.FindOpenArea(farm, 6, 4);
-        this.bushRow = this.bushOrigin.Y + 1;
-        this.Monitor.Log($"open farm area at {this.bushOrigin.X},{this.bushOrigin.Y}", LogLevel.Info);
+        GameLocation location = Game1.getLocationFromName(TeaLocation);
+        Point origin = this.FindOpenGrass(location, 9, 4);
+        int row = origin.Y + 1;
+        this.Monitor.Log($"open grass at {TeaLocation} {origin.X},{origin.Y}", LogLevel.Info);
+        // Wild grass tufts would grow through the bushes; clear the planting area.
+        for (int ty = origin.Y; ty < origin.Y + 4; ty++)
+            for (int tx = origin.X; tx < origin.X + 9; tx++)
+                location.terrainFeatures.Remove(new Vector2(tx, ty));
 
+        // One bush per visible growth stage: planted today, three days ago and five days ago (4x growth).
         int daysPlayed = (int)Game1.stats.DaysPlayed;
         int[] ages = { 0, 3, 5 };
-        int[] columns = { this.bushOrigin.X + 1, this.bushOrigin.X + 3, this.bushOrigin.X + 5 };
-        for (int i = 0; i < columns.Length; i++)
+        for (int i = 0; i < ages.Length; i++)
         {
-            var tile = new Vector2(columns[i], this.bushRow);
-            farm.objects.Remove(tile);
-            farm.terrainFeatures.Remove(tile);
-            farm.largeTerrainFeatures.Add(new Bush(tile, Bush.greenTeaBush, farm, daysPlayed - ages[i]));
+            var tile = new Vector2(origin.X + 3 + i * 2, row);
+            location.largeTerrainFeatures.Add(new Bush(tile, Bush.greenTeaBush, location, daysPlayed - ages[i]));
             this.Monitor.Log($"staged tea bush {i} at {tile.X},{tile.Y} age={ages[i]}", LogLevel.Info);
         }
 
-        Game1.warpFarmer("Farm", columns[1], this.bushRow + 2, 0);
-        Game1.player.FacingDirection = 0;
+        // The farmer stands two tiles left of the row, holding no tool so no tile highlight lands on the plants.
+        this.farmerTile = new Point(origin.X + 1, row);
+        this.cameraCenter = new Vector2((origin.X + 4) * 64 + 32, row * 64);
+        Game1.options.desiredBaseZoomLevel = 3f;
+        Game1.options.desiredUIScale = 1f;
+        Game1.warpFarmer(TeaLocation, this.farmerTile.X, this.farmerTile.Y, 1);
+        Game1.player.FacingDirection = 1;
         Game1.player.Halt();
-        this.SelectTool<WateringCan>();
-        this.Monitor.Log(
-            $"prepared tea scene at Farm {columns[1]},{this.bushRow + 2} season={Game1.currentSeason} day={Game1.dayOfMonth} time={Game1.timeOfDay}",
-            LogLevel.Info);
+        Game1.player.CurrentToolIndex = Game1.player.Items.Count - 1;
+        Game1.player.Items[Game1.player.CurrentToolIndex] = null!;
+        this.Monitor.Log($"prepared tea scene at {TeaLocation} {this.farmerTile.X},{this.farmerTile.Y}", LogLevel.Info);
     }
 
-    private Point FindOpenArea(GameLocation location, int width, int height)
+    private Point FindOpenGrass(GameLocation location, int width, int height)
     {
-        for (int y = 24; y < 56; y++)
+        int mapWidth = location.Map.Layers[0].LayerWidth;
+        int mapHeight = location.Map.Layers[0].LayerHeight;
+        const int margin = 2;
+        for (int y = margin + 1; y < mapHeight - height - margin; y++)
         {
-            for (int x = 8; x < 68; x++)
+            for (int x = margin + 1; x < mapWidth - width - margin; x++)
             {
                 bool open = true;
-                for (int dy = 0; dy < height && open; dy++)
+                for (int ty = y - margin; ty < y + height + margin && open; ty++)
                 {
-                    for (int dx = 0; dx < width; dx++)
+                    for (int tx = x - margin; tx < x + width + margin; tx++)
                     {
-                        int tx = x + dx;
-                        int ty = y + dy;
-                        var tile = new Vector2(tx, ty);
-                        if (
-                            !location.isTileOnMap(tile)
-                            || !location.isTilePassable(tile)
-                            || location.isWaterTile(tx, ty)
-                            || location.getBuildingAt(tile) is not null
-                            || location.objects.ContainsKey(tile)
-                            || location.terrainFeatures.ContainsKey(tile)
-                            || location.largeTerrainFeatures.Any(feature => feature.Tile == tile)
-                            || location.resourceClumps.Any(clump => clump.Tile == tile))
+                        bool core = tx >= x && tx < x + width && ty >= y && ty < y + height;
+                        if (!this.IsClearTile(location, tx, ty, core))
                         {
                             open = false;
                             break;
@@ -281,59 +362,159 @@ public sealed class CaptureMod : Mod
                     return new Point(x, y);
             }
         }
-        this.Monitor.Log("no open farm area found; falling back to 20,30", LogLevel.Warn);
-        return new Point(20, 30);
+        throw new InvalidOperationException($"no open grass found in {location.Name}");
+    }
+
+    private bool IsClearTile(GameLocation location, int x, int y, bool requireGrass)
+    {
+        var tile = new Vector2(x, y);
+        if (!location.isTileOnMap(tile) || !location.isTilePassable(tile) || location.isWaterTile(x, y) || location.getBuildingAt(tile) is not null)
+            return false;
+        if (location.objects.ContainsKey(tile) || (location.terrainFeatures.TryGetValue(tile, out var feature) && feature is not StardewValley.TerrainFeatures.Grass) || location.largeTerrainFeatures.Any(feature => feature.Tile == tile))
+            return false;
+        if (location.resourceClumps.Any(clump => clump.Tile == tile))
+            return false;
+        return !requireGrass || location.doesTileHaveProperty(x, y, "Type", "Back") == "Grass";
     }
 
     private void PrepareFishingScene()
     {
         Game1.hudMessages.Clear();
         Game1.timeOfDay = 1000;
-        this.ArrangeInventory();
-        Game1.warpFarmer("Forest", 30, 17, 2);
+        // Octopus bites at the Beach in summer, in any weather, so the shot matches the game's own fish data.
+        Game1.currentSeason = "summer";
+        Game1.setGraphicsForSeason();
+        Game1.options.desiredBaseZoomLevel = 1f;
+        this.cameraCenter = null;
+        GameLocation beach = Game1.getLocationFromName(FishingLocation);
+        Point spot = this.FindShore(beach);
+        Game1.warpFarmer(FishingLocation, spot.X, spot.Y, 2);
         Game1.player.FacingDirection = 2;
         Game1.player.Halt();
-        var weather = Game1.currentLocation.GetWeather();
-        weather.IsRaining = true;
-        Game1.isRaining = true;
-        Game1.weatherIcon = 4;
         this.SelectTool<FishingRod>();
-        this.Monitor.Log($"prepared fishing scene at Forest {Game1.player.TilePoint.X},{Game1.player.TilePoint.Y}", LogLevel.Info);
+        this.Monitor.Log($"prepared fishing scene at {FishingLocation} {spot.X},{spot.Y}", LogLevel.Info);
     }
 
-    private void TriggerCatfishCatch()
+    /// <summary>The first walkable sand tile with open water two tiles below it, away from the map edge.</summary>
+    private Point FindShore(GameLocation location)
+    {
+        for (int y = 10; y < location.Map.Layers[0].LayerHeight - 4; y++)
+        {
+            for (int x = 12; x < location.Map.Layers[0].LayerWidth - 12; x++)
+            {
+                if (!location.isTilePassable(new Vector2(x, y)) || location.isWaterTile(x, y))
+                    continue;
+                bool openWater = true;
+                for (int dy = 1; dy <= 3 && openWater; dy++)
+                    for (int dx = -2; dx <= 2; dx++)
+                        openWater &= location.isWaterTile(x + dx, y + dy);
+                if (openWater)
+                    return new Point(x, y);
+            }
+        }
+        throw new InvalidOperationException($"no shore found in {location.Name}");
+    }
+
+    private const string FishName = "Octopus";
+
+    private (string Key, int Difficulty) FindFish()
+    {
+        Dictionary<string, string> fishData = this.Helper.GameContent.Load<Dictionary<string, string>>("Data/Fish");
+        foreach (KeyValuePair<string, string> entry in fishData)
+        {
+            string[] fields = entry.Value.Split('/');
+            if (fields.Length > 12 && fields[0] == FishName)
+                return (entry.Key, int.Parse(fields[1], System.Globalization.CultureInfo.InvariantCulture));
+        }
+        throw new InvalidOperationException($"{FishName} not found in Data/Fish");
+    }
+
+    /// <summary>Opens the real fishing minigame for the shot fish with the rod already cast into the water below the farmer.</summary>
+    private void StartBobberBar()
     {
         if (Game1.player.CurrentTool is not FishingRod rod)
             throw new InvalidOperationException("no fishing rod selected");
 
-        Dictionary<string, string> fishData = this.Helper.GameContent.Load<Dictionary<string, string>>("Data/Fish");
-        string? key = null;
-        string? raw = null;
-        foreach (KeyValuePair<string, string> entry in fishData)
+        GameLocation location = Game1.currentLocation;
+        int bx = Game1.player.TilePoint.X;
+        int by = Game1.player.TilePoint.Y + 1;
+        while (!location.isWaterTile(bx, by))
         {
-            string[] entryFields = entry.Value.Split('/');
-            if (entryFields.Length > 12 && entryFields[0] == "Catfish")
-            {
-                key = entry.Key;
-                raw = entry.Value;
-                break;
-            }
+            by++;
+            if (by > Game1.player.TilePoint.Y + 12)
+                throw new InvalidOperationException("no water below the farmer");
         }
-        if (key is null || raw is null)
-            throw new InvalidOperationException("Catfish not found in Data/Fish");
 
-        string[] fields = raw.Split('/');
-        int difficulty = int.Parse(fields[1], System.Globalization.CultureInfo.InvariantCulture);
+        // Float the bobber in open water, not on the bank edge.
+        if (location.isWaterTile(bx, by + 2))
+            by += 2;
+
+        rod.lastUser = Game1.player;
+        rod.isFishing = true;
+        rod.isReeling = true;
+        rod.hit = false;
+        this.bobberSpot = new Vector2(bx * 64 + 32, by * 64 + 32);
+        rod.bobber.Set(this.bobberSpot);
+        Game1.player.UsingTool = true;
+        Game1.player.canReleaseTool = false;
+        Game1.player.CanMove = false;
+        Game1.player.FarmerSprite.setCurrentSingleFrame(66, 32000);
+
+        (string key, int difficulty) = this.FindFish();
+        Game1.activeClickableMenu = new BobberBar(key, 0.6f, false, new List<string>(), "", false);
+        this.keepBobberBarAlive = true;
+        this.Monitor.Log($"opened fishing minigame for {FishName} key={key} difficulty={difficulty}", LogLevel.Info);
+    }
+
+    /// <summary>Keeps the minigame running mid-fight: the bar sits on the fish and the catch meter stays half full.</summary>
+    private void HoldBobberBar()
+    {
+        if (!this.keepBobberBarAlive || Game1.activeClickableMenu is not BobberBar bar)
+            return;
+        bar.bobberBarPos = Math.Clamp(bar.bobberPosition - bar.bobberBarHeight / 2f + 16f, 0f, 568f - bar.bobberBarHeight);
+        bar.distanceFromCatching = 0.5f;
+    }
+
+    private void EndFishingMinigame()
+    {
+        Game1.exitActiveMenu();
+        if (Game1.player.CurrentTool is FishingRod rod)
+        {
+            rod.isFishing = false;
+            rod.isReeling = false;
+            rod.bobber.Set(Vector2.Zero);
+        }
+        Game1.player.UsingTool = false;
+        Game1.player.CanMove = true;
+        Game1.player.canReleaseTool = true;
+        Game1.player.Halt();
+    }
+
+    private void TriggerFishCatch()
+    {
+        if (Game1.player.CurrentTool is not FishingRod rod)
+            throw new InvalidOperationException("no fishing rod selected");
+
+        // The fish flies from the bobber to the farmer, so the rod needs the bobber back in the water.
+        rod.lastUser = Game1.player;
+        rod.bobber.Set(this.bobberSpot);
+        Game1.player.UsingTool = true;
+        this.catchDeadline = DateTime.UtcNow + TimeSpan.FromSeconds(8);
+
+        (string key, int difficulty) = this.FindFish();
         rod.pullFishFromWater("(O)" + key, 20, 0, difficulty, false, false, false, null, false, 1);
-        this.Monitor.Log($"triggered catch of Catfish key={key} difficulty={difficulty}", LogLevel.Info);
+        this.Monitor.Log($"triggered catch of {FishName} key={key} difficulty={difficulty}", LogLevel.Info);
     }
 
     private void PrepareMenuScene()
     {
         Game1.hudMessages.Clear();
         Game1.exitActiveMenu();
-        Game1.warpFarmer("Farm", this.bushOrigin.X + 3, this.bushRow + 2, 0);
-        Game1.player.FacingDirection = 0;
+        Game1.currentSeason = "spring";
+        Game1.setGraphicsForSeason();
+        Game1.warpFarmer(TeaLocation, this.farmerTile.X, this.farmerTile.Y, 1);
+        Game1.options.desiredBaseZoomLevel = 3f;
+        Game1.player.FacingDirection = 1;
         Game1.player.Halt();
     }
 
@@ -345,6 +526,59 @@ public sealed class CaptureMod : Mod
             throw new InvalidOperationException($"cannot open config menu (gmcm={configMenu is not null}, mod={mod is not null})");
         configMenu.OpenModMenu(mod);
         this.Monitor.Log("opened config menu", LogLevel.Info);
+    }
+
+    /// <summary>
+    /// Scrolls the open config page to its top or bottom and hides the rows the table would only show partly,
+    /// so every visible row is whole. Everything shown is the real menu.
+    /// </summary>
+    private void ShowConfigRows(bool top)
+    {
+        IClickableMenu menu = Game1.activeClickableMenu ?? throw new InvalidOperationException("config menu is not open");
+        object table = Member(menu, "Table");
+        object scrollbar = Member(table, "Scrollbar");
+        Member(scrollbar, "TopRow", top ? 0 : Member(scrollbar, "MaxTopRow"));
+
+        var rows = (System.Collections.IEnumerable)Member(table, "Rows");
+        float tableTop = ((Vector2)Member(table, "Position")).Y;
+        float tableBottom = tableTop + ((Vector2)Member(table, "Size")).Y;
+        foreach (Array row in rows)
+        {
+            foreach (object element in row)
+            {
+                // Table.Update moves the rows every tick, so the test runs against the live layout.
+                Member(element, "ForceHide", (Func<bool>)(() =>
+                {
+                    float y = ((Vector2)Member(element, "Position")).Y;
+                    return y < tableTop || y + (int)Member(element, "Height") > tableBottom;
+                }));
+            }
+        }
+    }
+
+    private static object Member(object target, string name, object? set = null)
+    {
+        const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+        Type? type = target.GetType();
+        while (type is not null)
+        {
+            System.Reflection.FieldInfo? field = type.GetField(name, flags | System.Reflection.BindingFlags.DeclaredOnly);
+            if (field is not null)
+            {
+                if (set is not null)
+                    field.SetValue(target, set);
+                return field.GetValue(target)!;
+            }
+            System.Reflection.PropertyInfo? property = type.GetProperty(name, flags | System.Reflection.BindingFlags.DeclaredOnly);
+            if (property is not null)
+            {
+                if (set is not null)
+                    property.SetValue(target, set);
+                return property.GetValue(target)!;
+            }
+            type = type.BaseType;
+        }
+        throw new InvalidOperationException($"{target.GetType().Name} has no member {name}");
     }
 
     private void TakeScreenshot(string name)

@@ -1,0 +1,110 @@
+{
+  "schema": "mod-visual-proof/1",
+  "standard": "mod-look/1",
+  "input_digest": "e1932a445c581df821fe9a8f5298fe8a038e50842e67ef1fa364d5761d63edf7",
+  "source_commit": "e2d5c779149520b769db797512a31e522535ef5f",
+  "capture": {
+    "script": "scripts/capture.sh",
+    "where": "local",
+    "finished_at": "2026-12-18T02:22:33Z"
+  },
+  "review": {
+    "reviewer": "model:claude-opus-5-5",
+    "reviewed_at": "2026-12-18T02:23:03Z",
+    "coverage": {
+      "verdict": "pass",
+      "note": "Gallery covers both features (tea bush growth, harder fishing with catch summary) and the settings; captions match."
+    }
+  },
+  "images": [
+    {
+      "path": "docs/screenshots/catch-summary.png",
+      "kind": "capture",
+      "sha256": "9cde0d23b38e94b094d763d6f8c9bd5d3931670a7d8807994df59cbf1a71858e",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Octopus caught, catch summary reads difficulty 137, needs fishing level 6; readable and uncluttered."
+    },
+    {
+      "path": "docs/screenshots/gmcm-fishing.png",
+      "kind": "capture",
+      "sha256": "9152ef1a9b38fc675d1aa1cd3d755ab966623650bda676608c58fe1af73c45c6",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Second settings page: fishing level requirement, compatibility and catch summary options."
+    },
+    {
+      "path": "docs/screenshots/gmcm-settings.png",
+      "kind": "capture",
+      "sha256": "921b7f7109e5ffb8cf7ce8378a90d5af5a3df247d85fba5110cd6dd7d484e0e5",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Mod settings page in Generic Mod Config Menu: tea growth and fishing options, readable."
+    },
+    {
+      "path": "docs/screenshots/harder-fishing.png",
+      "kind": "capture",
+      "sha256": "c304be6ca3db92de2517259c5054d0450641665aa320300955d0d2001249c559",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Bobber bar mid-fight on the beach, fish inside the green bar, catch meter half full; clean HUD."
+    },
+    {
+      "path": "docs/screenshots/tea-bush-growth.png",
+      "kind": "capture",
+      "sha256": "f2d56e64d83a15c8663d36b62657496f2bd9814fab9b0abd6a277422ab0cde13",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Three tea bushes at three growth stages beside the farmer in daylight; subject large and clear, no cursor."
+    },
+    {
+      "path": "media/icon-400.png",
+      "kind": "icon",
+      "sha256": "d8d70391dd79e1532730b1240a131574a7244a72da3e153dd01ae22a2c91d5b3",
+      "checks": {
+        "LOOK-10": "pass"
+      },
+      "note": "Single tea bush in Stardew pixel style on a plain dark ground, readable at 64 px, no text."
+    }
+  ]
+}
