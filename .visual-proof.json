@@ -1,17 +1,17 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "afaab1e874ab4f86da0e14151fdba23c8e9fc0a7fd008c1717e50dbb89516cdb",
+  "input_digest": "ac1e11cbb318f95167f051b4011f5b6b11eaa3f4d04cfd0972b906a4be544afd",
   "digest_scheme": 3,
-  "source_commit": "cb9e7c12626e3ffd592a0f114c033d3c55dea0fa",
+  "source_commit": "521a72094762056505fd4443415238aa7436da38",
   "capture": {
     "script": "scripts/capture.sh",
     "where": "local",
-    "finished_at": "2026-12-18T21:50:37Z"
+    "finished_at": "2026-12-18T23:03:38Z"
   },
   "review": {
-    "reviewer": "model:claude-sonnet-5-5",
-    "reviewed_at": "2026-12-18T21:50:37Z",
+    "reviewer": "model:claude-opus-5-5",
+    "reviewed_at": "2026-12-18T23:03:53Z",
     "coverage": {
       "verdict": "pass",
       "note": "Gallery shows the lead tea garden, harder fishing, catch summary, both ledger pages and both settings pages; every feature the README lists is covered once."
@@ -21,7 +21,7 @@
     {
       "path": "docs/screenshots/catch-summary.png",
       "kind": "capture",
-      "sha256": "32ed1c7661a276ea8a0aa115c8efa9d9f08c847caef5489f9f4f0b1ca13f780e",
+      "sha256": "b199814308ac58a832d6cd35e8e7400faa5507970a6e51b296fb2e8b9e20f249",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -37,7 +37,7 @@
     {
       "path": "docs/screenshots/gmcm-fishing.png",
       "kind": "capture",
-      "sha256": "2e575062724ea277cb470ff96d91a18907345ad2cbdbe090b2d6481fd2fd287c",
+      "sha256": "a646f18750cbba434aee32485026e5981db8a1d2adbbd9a3776e52cbae3be352",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -53,7 +53,7 @@
     {
       "path": "docs/screenshots/gmcm-settings.png",
       "kind": "capture",
-      "sha256": "dbe8053367acac97ed2a1322f37eb19a0ca723b7a387111a72de247a49aa1ac4",
+      "sha256": "89a7a621a15d70ed44d48716a24de6680ec1259c56429a5b5096c866f5ba835d",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -69,7 +69,7 @@
     {
       "path": "docs/screenshots/harder-fishing.png",
       "kind": "capture",
-      "sha256": "5d8d5c86fb41fc17809e33201038651fe62a065359df2c9edb4d0ba09dacf52f",
+      "sha256": "a56da378181829c1d37b0d61c5384bef764066200a9c2f1a88fa2796b5a7965b",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -85,7 +85,7 @@
     {
       "path": "docs/screenshots/ledger-fish.png",
       "kind": "capture",
-      "sha256": "b3c5916a052d32ba62b341ca8fbb3aaf48fd18309105b16c568896c01e697f2a",
+      "sha256": "2c9b3fe73f04d235e333d5510b4472a86b24b7b6be87ca8459e296bd2ed866cf",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -96,12 +96,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Ledger Fish page: scaled difficulty and level per fish, red rows where the player's level is too low, nothing overflows its row."
+      "note": "Ledger fish page at 1040 wide: columns sized from the menu width, long name ends in an ellipsis, all text inside its panel."
     },
     {
       "path": "docs/screenshots/ledger-tea.png",
       "kind": "capture",
-      "sha256": "001e94aab5fcfa2db9d00182b38f53ca2604ca5a0b75da668870bb18c2ce708f",
+      "sha256": "63562ef880ef000c33438d164b9d72260320e420b0f5fdaf56476a9b2e13857c",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -112,12 +112,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Ledger Tea bushes page: place and tile on two lines, status per bush including Ready to pick, inside the panel."
+      "note": "Ledger tea page: place, tile and status in their columns, ready bushes in green."
     },
     {
       "path": "docs/screenshots/tea-bush-growth.png",
       "kind": "capture",
-      "sha256": "0e4c4ae84e69dc254513cc9cf7e15d57cac4a75f93bca786db76f4c7e87ae128",
+      "sha256": "dc69bebe40132182b14993a921a37ff20f5e8f8ee45b858dd0074eb3ce7279c0",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -128,7 +128,7 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Warm golden-hour tea garden on the farm, eight bushes from freshly planted to larger, farmer beside them, picked over the earlier flat-light forest candidate."
+      "note": "Lead: two rows of tea bushes at golden hour on a cobbled path, from a sapling to bushes in leaf, with a potted bush, fence and scarecrow; no helper tiles, nothing cut off that the shot is about. Picked over a wider second angle that hid the farmer."
     },
     {
       "path": "media/icon-400.png",
