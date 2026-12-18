@@ -74,7 +74,7 @@ public sealed class ModConfig
     /// <summary>Harder fishing settings.</summary>
     public FishingConfig Fishing { get; set; } = new FishingConfig();
 
-    /// <summary>The key that opens the Angler's Ledger. A SMAPI button name such as <c>L</c>; empty or invalid disables the key.</summary>
+    /// <summary>The key that opens the ledger. A SMAPI button name such as <c>L</c>; empty or invalid disables the key.</summary>
     public string LedgerKey { get; set; } = "L";
 
     /// <summary>Repair missing sections and invalid fishing values from a hand-edited config.json.</summary>

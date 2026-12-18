@@ -82,6 +82,7 @@ public static class ModText
     public const string LedgerTeaGrowingKey = "ledger.tea.growing";
     public const string LedgerTeaMatureKey = "ledger.tea.mature";
     public const string LedgerTeaPickedKey = "ledger.tea.picked";
+    public const string LedgerTeaRegrowingKey = "ledger.tea.regrowing";
     public const string LedgerTeaReadyKey = "ledger.tea.ready";
     public const string LedgerTeaRestingKey = "ledger.tea.resting";
     public const string CommandLedgerDescriptionKey = "command.ledger.description";
@@ -164,6 +165,7 @@ public static class ModText
         LedgerTeaGrowingKey,
         LedgerTeaMatureKey,
         LedgerTeaPickedKey,
+        LedgerTeaRegrowingKey,
         LedgerTeaReadyKey,
         LedgerTeaRestingKey,
         CommandLedgerDescriptionKey,
@@ -317,6 +319,7 @@ public static class ModText
             TeaStage.Growing => Format(translate(LedgerTeaGrowingKey), ("days", LedgerDays(translate, daysToMature))),
             TeaStage.ReadyToPick => translate(LedgerTeaReadyKey),
             TeaStage.Resting => translate(LedgerTeaRestingKey),
+            _ when daysUntilLeaves == 0 => translate(LedgerTeaRegrowingKey),
             _ when daysUntilLeaves is int days => Format(translate(LedgerTeaMatureKey), ("days", LedgerDays(translate, days))),
             _ => translate(LedgerTeaPickedKey),
         };

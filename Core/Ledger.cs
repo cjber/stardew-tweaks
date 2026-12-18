@@ -30,11 +30,14 @@ public enum TeaStage
     Resting,
 }
 
-/// <summary>Game-independent rules behind the Angler's Ledger.</summary>
+/// <summary>Game-independent rules behind the ledger.</summary>
 public static class Ledger
 {
     /// <summary>Day of the month the tea leaves come in, in every season but winter.</summary>
     public const int TeaLeafDay = 22;
+
+    /// <summary>Last day of the month the tea leaves come in.</summary>
+    public const int LastTeaLeafDay = 28;
 
     /// <summary>
     /// Pair each fish in Data/Fish before and after the scaling edit. Entries that are not minigame fish are skipped.
@@ -63,9 +66,12 @@ public static class Ledger
     public static int DaysToMature(int vanillaAge, double speed) =>
         Math.Max(0, GrowthMath.DaysToMature(speed) - Math.Max(0, vanillaAge));
 
-    /// <summary>Days from today until the leaves come in this season, or null once the leaf day has passed.</summary>
+    /// <summary>
+    /// Days from today until leaves are next on the bush: the days left before the 22nd, 0 when the leaves grow back
+    /// by tomorrow (days 22 to 27, when they come in daily), or null once the last leaf day of the season has passed.
+    /// </summary>
     public static int? DaysUntilLeaves(int dayOfMonth) =>
-        dayOfMonth >= TeaLeafDay ? null : TeaLeafDay - dayOfMonth;
+        dayOfMonth < TeaLeafDay ? TeaLeafDay - dayOfMonth : dayOfMonth < LastTeaLeafDay ? 0 : null;
 
     /// <summary>Whether the tea bush is in a season it can bloom. Outdoor tea bushes rest in winter.</summary>
     public static bool CanBloom(bool isWinter, bool isIndoors) => isIndoors || !isWinter;

@@ -89,7 +89,8 @@ public class LedgerTests
     [Theory]
     [InlineData(1, 21)]
     [InlineData(21, 1)]
-    [InlineData(22, null)]
+    [InlineData(22, 0)]
+    [InlineData(27, 0)]
     [InlineData(28, null)]
     public void Days_until_leaves_counts_to_the_22nd_and_is_empty_after_it(int day, int? expected)
     {

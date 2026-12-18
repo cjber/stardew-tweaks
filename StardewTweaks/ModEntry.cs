@@ -60,7 +60,7 @@ public sealed class ModEntry : Mod
         helper.ConsoleCommands.Add(
             "tweaks_ledger",
             Text(helper, ModText.CommandLedgerDescriptionKey),
-            (_, args) => OpenLedger(args.Length > 0 && args[0].Equals("tea", StringComparison.OrdinalIgnoreCase) ? LedgerPage.Tea : LedgerPage.Fish));
+            (_, args) => OpenLedgerFromCommand(args));
 
         helper.Events.Input.ButtonPressed += this.OnButtonPressed;
         helper.Events.Content.AssetRequested += this.OnAssetRequested;
@@ -265,6 +265,7 @@ public sealed class ModEntry : Mod
         }
 
         Config.Fishing = defaults.Fishing;
+        Config.LedgerKey = defaults.LedgerKey;
         ApplyFishingConfig();
     }
 
@@ -481,6 +482,24 @@ public sealed class ModEntry : Mod
             Game1.exitActiveMenu();
         else if (Context.IsPlayerFree)
             OpenLedger(LedgerPage.Fish);
+    }
+
+    private void OpenLedgerFromCommand(string[] args)
+    {
+        string? page = args.Length > 0 ? args[0] : null;
+        if (page is not null && !page.Equals("fish", StringComparison.OrdinalIgnoreCase) && !page.Equals("tea", StringComparison.OrdinalIgnoreCase))
+        {
+            Monitor.Log(Text(ModHelper, ModText.CommandLedgerDescriptionKey), LogLevel.Warn);
+            return;
+        }
+
+        if (Context.IsWorldReady && !Context.IsPlayerFree && Game1.activeClickableMenu is not LedgerMenu)
+        {
+            Monitor.Log(Text(ModHelper, ModText.MessageLedgerUnavailableKey), LogLevel.Warn);
+            return;
+        }
+
+        OpenLedger(page is not null && page.Equals("tea", StringComparison.OrdinalIgnoreCase) ? LedgerPage.Tea : LedgerPage.Fish);
     }
 
     private void OpenLedger(LedgerPage page)

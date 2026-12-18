@@ -108,7 +108,7 @@ public sealed class CaptureMod : Mod
         Game1.stats.DaysPlayed = 100;
         Game1.player.fishingLevel.Value = 6;
         Game1.player.addItemToInventory(new FishingRod());
-        // A new game scatters weeds, twigs and stones across the forest; the tea row needs open grass.
+        // A new game scatters weeds, twigs and stones across the farm and forest; the tea garden needs open ground.
         Game1.getLocationFromName(TeaLocation).objects.Clear();
         Game1.getLocationFromName(ForestLocation).objects.Clear();
         // The new-player controls panel is shown until the game's own tutorial flags are set.
@@ -349,7 +349,7 @@ public sealed class CaptureMod : Mod
             }
         }
 
-        // The farmer stands left of the first row, holding no tool so no tile highlight lands on the plants.
+        // The farmer stands left of the first row, with the axe selected.
         this.farmerTile = new Point(origin.X, origin.Y + 1);
         this.cameraCenter = new Vector2((origin.X + 4) * 64 + 32, (origin.Y + 1) * 64 + 32);
         Game1.options.desiredBaseZoomLevel = 2f;
@@ -359,47 +359,6 @@ public sealed class CaptureMod : Mod
         Game1.player.Halt();
         Game1.player.CurrentToolIndex = 0;
         this.Monitor.Log($"prepared tea scene at {TeaLocation} {this.farmerTile.X},{this.farmerTile.Y}", LogLevel.Info);
-    }
-
-    private Point FindOpenGrass(GameLocation location, int width, int height)
-    {
-        int mapWidth = location.Map.Layers[0].LayerWidth;
-        int mapHeight = location.Map.Layers[0].LayerHeight;
-        const int margin = 2;
-        for (int y = margin + 1; y < mapHeight - height - margin; y++)
-        {
-            for (int x = margin + 1; x < mapWidth - width - margin; x++)
-            {
-                bool open = true;
-                for (int ty = y - margin; ty < y + height + margin && open; ty++)
-                {
-                    for (int tx = x - margin; tx < x + width + margin; tx++)
-                    {
-                        bool core = tx >= x && tx < x + width && ty >= y && ty < y + height;
-                        if (!this.IsClearTile(location, tx, ty, core))
-                        {
-                            open = false;
-                            break;
-                        }
-                    }
-                }
-                if (open)
-                    return new Point(x, y);
-            }
-        }
-        throw new InvalidOperationException($"no open grass found in {location.Name}");
-    }
-
-    private bool IsClearTile(GameLocation location, int x, int y, bool requireGrass)
-    {
-        var tile = new Vector2(x, y);
-        if (!location.isTileOnMap(tile) || !location.isTilePassable(tile) || location.isWaterTile(x, y) || location.getBuildingAt(tile) is not null)
-            return false;
-        if (location.objects.ContainsKey(tile) || (location.terrainFeatures.TryGetValue(tile, out var feature) && feature is not StardewValley.TerrainFeatures.Grass) || location.largeTerrainFeatures.Any(feature => feature.Tile == tile))
-            return false;
-        if (location.resourceClumps.Any(clump => clump.Tile == tile))
-            return false;
-        return !requireGrass || location.doesTileHaveProperty(x, y, "Type", "Back") == "Grass";
     }
 
     private void PrepareFishingScene()

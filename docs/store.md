@@ -32,7 +32,7 @@ In co-op, the host's tea growth switch and speed apply to every connected player
 
 ## Ledger
 
-Press `L` to open the ledger, or run `tweaks_ledger` in the SMAPI console. The Fish page lists every fish with its vanilla and scaled difficulty and the fishing level it needs, in red when your level is too low, and whether you have caught it. The Tea bushes page lists every tea bush on the farm and in garden pots with its location, tile and status: days until fully grown, days until leaves on day 22, picked for the season, ready to pick or resting until spring. Change the key with `LedgerKey` in `config.json` or in Generic Mod Config Menu; an empty value turns the shortcut off.
+Press `L` to open the ledger, or run `tweaks_ledger` in the SMAPI console. The Fish page lists every fish with its vanilla and scaled difficulty and the fishing level it needs, in red when your level is too low, and whether you have caught it. The Tea bushes page lists every tea bush in every location, including garden pots, with its location, tile and status: days until fully grown, days until the leaves come in on day 22, leaves growing back tomorrow, no leaves left this season, ready to pick or resting until spring. Change the key with `LedgerKey` in `config.json` or in Generic Mod Config Menu; an empty value turns the shortcut off.
 
 ![The ledger Fish page listing scaled difficulty and required level](https://raw.githubusercontent.com/cjber/stardew-tweaks/main/docs/screenshots/ledger-fish.png)
 
@@ -83,7 +83,7 @@ Use Generic Mod Config Menu in game, or edit `Mods/StardewTweaks/config.json` wi
 
 ![The lower fishing settings in Generic Mod Config Menu, showing fishing level, excluded fish, catch summary and ledger key](https://raw.githubusercontent.com/cjber/stardew-tweaks/main/docs/screenshots/gmcm-fishing.png)
 
-*The lower fishing settings in Generic Mod Config Menu, with the fishing level options, excluded fish list and catch summary switch.*
+*The lower fishing settings in Generic Mod Config Menu, with the fishing level options, excluded fish list, catch summary switch and ledger key.*
 
 ## Commands
 

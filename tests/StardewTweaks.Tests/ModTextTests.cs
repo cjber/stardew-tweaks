@@ -174,7 +174,8 @@ public class ModTextTests
     {
         Assert.Equal("Fully grown in 3 days", ModText.LedgerTeaStatus(Translate, TeaStage.Growing, 3, null));
         Assert.Equal("Leaves on day 22, in 7 days", ModText.LedgerTeaStatus(Translate, TeaStage.Mature, 0, 7));
-        Assert.Equal("Picked for this season", ModText.LedgerTeaStatus(Translate, TeaStage.Mature, 0, null));
+        Assert.Equal("Leaves grow back tomorrow", ModText.LedgerTeaStatus(Translate, TeaStage.Mature, 0, 0));
+        Assert.Equal("No leaves left this season", ModText.LedgerTeaStatus(Translate, TeaStage.Mature, 0, null));
         Assert.Equal("Ready to pick", ModText.LedgerTeaStatus(Translate, TeaStage.ReadyToPick, 0, null));
         Assert.Equal("Resting until spring", ModText.LedgerTeaStatus(Translate, TeaStage.Resting, 0, null));
         Assert.Equal("Fully grown in 1 day", ModText.LedgerTeaStatus(Translate, TeaStage.Growing, 1, null));

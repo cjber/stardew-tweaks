@@ -42,6 +42,7 @@ public sealed class LedgerMenu : IClickableMenu
     private readonly string summary;
     private readonly List<FishLine> fish;
     private readonly List<TeaLine> tea;
+    private readonly Item teaIcon = ItemRegistry.Create("(O)251");
     private readonly ClickableComponent fishTab = new ClickableComponent(Rectangle.Empty, "fish");
     private readonly ClickableComponent teaTab = new ClickableComponent(Rectangle.Empty, "tea");
     private readonly ClickableTextureComponent upArrow = new ClickableTextureComponent(Rectangle.Empty, Game1.mouseCursors, new Rectangle(421, 459, 11, 12), 4f);
@@ -84,14 +85,14 @@ public sealed class LedgerMenu : IClickableMenu
         Utility.ForEachLocation(location =>
         {
             bool canBloom = Ledger.CanBloom(location.GetSeason() == Season.Winter, location.IsGreenhouse || !location.IsOutdoors);
-            foreach (Bush bush in location.largeTerrainFeatures.OfType<Bush>().Concat(location.objects.Values.OfType<IndoorPot>().Select(pot => pot.bush.Value)))
+            foreach ((Bush? bush, Vector2 bushTile) in location.largeTerrainFeatures.OfType<Bush>().Select(b => (Bush: b, Tile: b.Tile)).Concat(location.objects.Values.OfType<IndoorPot>().Select(pot => (Bush: pot.bush.Value, Tile: pot.TileLocation))))
             {
                 if (bush is null || bush.size.Value != Bush.greenTeaBush)
                     continue;
                 int age = (int)(Game1.stats.DaysPlayed - (uint)bush.datePlanted.Value);
                 TeaStage stage = Ledger.ClassifyTea(age, speed, bush.readyForHarvest(), canBloom);
                 string status = ModText.LedgerTeaStatus(text, stage, Ledger.DaysToMature(age, speed), Ledger.DaysUntilLeaves(Game1.dayOfMonth));
-                Point tile = bush.Tile.ToPoint();
+                Point tile = bushTile.ToPoint();
                 lines.Add(new TeaLine(location.DisplayName, ModText.LedgerTeaTile(text, tile.X, tile.Y), status, stage));
             }
             return true;
@@ -251,13 +252,12 @@ public sealed class LedgerMenu : IClickableMenu
             return;
         }
 
-        Item sapling = ItemRegistry.Create("(O)251");
         for (int i = 0; i < this.visibleRows && this.scroll + i < this.tea.Count; i++)
         {
             TeaLine line = this.tea[this.scroll + i];
             Rectangle area = this.RowArea(i);
             this.DrawRowBackground(b, area, i);
-            sapling.drawInMenu(b, new Vector2(area.X + 8, area.Y + 4), 1f, 1f, 0.9f, StackDrawType.Hide);
+            this.teaIcon.drawInMenu(b, new Vector2(area.X + 8, area.Y + 4), 1f, 1f, 0.9f, StackDrawType.Hide);
             Utility.drawTextWithShadow(b, Fit(line.Place, Game1.dialogueFont, 380), Game1.dialogueFont, new Vector2(area.X + 88, area.Y + 6), Ink);
             Utility.drawTextWithShadow(b, line.Tile, Game1.smallFont, new Vector2(area.X + 88, area.Y + 44), Faint);
             Color color = line.Stage switch
