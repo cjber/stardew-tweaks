@@ -350,15 +350,14 @@ public sealed class CaptureMod : Mod
         }
 
         // The farmer stands left of the first row, holding no tool so no tile highlight lands on the plants.
-        this.farmerTile = new Point(origin.X, origin.Y);
-        this.cameraCenter = new Vector2((origin.X + 5) * 64 + 32, (origin.Y + 1) * 64 + 32);
-        Game1.options.desiredBaseZoomLevel = 2.5f;
+        this.farmerTile = new Point(origin.X, origin.Y + 1);
+        this.cameraCenter = new Vector2((origin.X + 4) * 64 + 32, (origin.Y + 1) * 64 + 32);
+        Game1.options.desiredBaseZoomLevel = 2f;
         Game1.options.desiredUIScale = 1f;
         Game1.warpFarmer(TeaLocation, this.farmerTile.X, this.farmerTile.Y, 1);
         Game1.player.FacingDirection = 1;
         Game1.player.Halt();
-        Game1.player.CurrentToolIndex = Game1.player.Items.Count - 1;
-        Game1.player.Items[Game1.player.CurrentToolIndex] = null!;
+        Game1.player.CurrentToolIndex = 0;
         this.Monitor.Log($"prepared tea scene at {TeaLocation} {this.farmerTile.X},{this.farmerTile.Y}", LogLevel.Info);
     }
 

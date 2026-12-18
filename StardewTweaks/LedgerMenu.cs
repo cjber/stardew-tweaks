@@ -237,9 +237,9 @@ public sealed class LedgerMenu : IClickableMenu
             Utility.drawTextWithShadow(b, Fit(line.Name, Game1.dialogueFont, 300), Game1.dialogueFont, new Vector2(nameX, area.Y + 6), Ink);
             Utility.drawTextWithShadow(b, this.text(line.Caught ? ModText.LedgerFishCaughtKey : ModText.LedgerFishNotCaughtKey), Game1.smallFont, new Vector2(nameX, area.Y + 44), line.Caught ? Good : Faint);
 
-            int columnX = area.X + 430;
+            int columnX = area.X + 385;
             Utility.drawTextWithShadow(b, line.Difficulty, Game1.smallFont, new Vector2(columnX, area.Y + 24), Ink);
-            Utility.drawTextWithShadow(b, line.Level, Game1.smallFont, new Vector2(columnX + 250, area.Y + 24), line.CanBite ? Good : Bad);
+            Utility.drawTextWithShadow(b, line.Level, Game1.smallFont, new Vector2(columnX + 255, area.Y + 24), line.CanBite ? Good : Bad);
         }
     }
 
