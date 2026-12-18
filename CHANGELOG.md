@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- A ledger, opened with the `LedgerKey` (default `L`) or `tweaks_ledger [fish|tea]`: every fish with its vanilla and scaled difficulty and required level, and every tea bush with its location, tile and status.
 - Faster tea and age-based bush growth with a `GrowthSpeed` multiplier (default 4x, tea bushes mature in 5 days instead of 20).
 - `tea_growth_status`, `tea_growth_reload` and `tea_growth_set <speed>` console commands.
 - Co-op tea growth sync where the host's switch and speed apply to connected players, with a mismatch warning for clients.

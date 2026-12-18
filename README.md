@@ -1,13 +1,12 @@
-# Stardew Tweaks
+[![Source on GitHub](https://img.shields.io/badge/source-GitHub-181717?logo=github)](https://github.com/cjber/stardew-tweaks) [![Discord](https://img.shields.io/badge/help-Discord-5865F2?logo=discord&logoColor=white)](https://discord.gg/FpHugGxRJY)
 
-[![CI](https://github.com/cjber/stardew-tweaks/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/stardew-tweaks/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/cjber/stardew-tweaks)](https://github.com/cjber/stardew-tweaks/releases)
+[![CI](https://github.com/cjber/stardew-tweaks/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/stardew-tweaks/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/cjber/stardew-tweaks)](https://github.com/cjber/stardew-tweaks/releases)
 
-A Stardew Valley mod with two independent tweaks: tea saplings grow into mature bushes in 5 days instead of 20, and fishing is harder, with longer waits for bites, tougher fish and higher fishing level requirements. Turn either tweak off or adjust it in the mod settings.
+Faster tea bush growth and harder fishing for Stardew Valley, with a ledger that lists every fish's new difficulty and every tea bush on your farm. Each tweak has its own switch.
 
-![Three tea bushes in Cindersap Forest showing the planted, growing and ready-to-harvest stages](docs/screenshots/tea-bush-growth.png)
+![A row of tea bushes beside the farmhouse at golden hour, from freshly planted to ready to harvest](docs/screenshots/tea-bush-growth.png)
 
-*Three tea bushes in Cindersap Forest at 4x speed: planted today, 3 days earlier and 5 days earlier from left to right, showing the planted, growing and ready-to-harvest stages.*
+*A tea garden at 4x speed, planted over the last five days: the bushes grow larger from the top left to the bottom right.*
 
 ## Prerequisites
 
@@ -36,6 +35,7 @@ In co-op, the host's tea growth switch and speed apply to every connected player
 | --- | --- |
 | `tea_growth_status` | Prints the current speed and days to maturity, or that growth is off. |
 | `tea_growth_reload` | Reloads `config.json` and applies the new tea growth and fishing settings. Host only on a co-op farm. |
+| `tweaks_ledger [fish or tea]` | Opens the ledger, optionally on the Fish or Tea bushes page. |
 | `tea_growth_set <speed>` | Sets and saves the speed, for example `tea_growth_set 10`. Host only on a co-op farm. |
 
 ## Harder fishing
@@ -58,9 +58,21 @@ After a catch, a short message shows the fish's scaled difficulty and required f
 
 Fish added by other mods are scaled too. Add fish names or Data/Fish IDs to `ExcludedFish` to keep a fish's vanilla difficulty and level requirement. Bite waits are not set per fish. Crab pots are unchanged.
 
+## Ledger
+
+Press `L` to open the ledger, or run `tweaks_ledger` in the SMAPI console. The Fish page lists every fish with its vanilla and scaled difficulty and the fishing level it needs, in red when your level is too low, and whether you have caught it. The Tea bushes page lists every tea bush on the farm and in garden pots with its location, tile and status: days until fully grown, days until leaves on day 22, picked for the season, ready to pick or resting until spring. Change the key with `LedgerKey` in `config.json` or in Generic Mod Config Menu; an empty value turns the shortcut off.
+
+![The ledger Fish page listing scaled difficulty and required level](docs/screenshots/ledger-fish.png)
+
+*The Fish page: scaled difficulty, required level and what you have caught.*
+
+![The ledger Tea bushes page listing each bush and its status](docs/screenshots/ledger-tea.png)
+
+*The Tea bushes page: where each bush is and when it is ready.*
+
 ## Configuration
 
-Use Generic Mod Config Menu in game, or edit `Mods/StardewTweaks/config.json` with the game closed. Settings are stored in one file with a `TeaGrowth` section and a `Fishing` section, and each section has an `Enabled` switch. Changes saved in the config menu apply without closing the game. The mod also reads `config.json` when a save loads.
+Use Generic Mod Config Menu in game, or edit `Mods/StardewTweaks/config.json` with the game closed. Settings are stored in one file with a `TeaGrowth` section, a `Fishing` section and the `LedgerKey` setting, and each section has an `Enabled` switch. Changes saved in the config menu apply without closing the game. The mod also reads `config.json` when a save loads.
 
 ![The top of the Stardew Tweaks settings page in Generic Mod Config Menu, showing tea bush growth and the start of the fishing settings](docs/screenshots/gmcm-settings.png)
 
@@ -72,6 +84,12 @@ Use Generic Mod Config Menu in game, or edit `Mods/StardewTweaks/config.json` wi
 | --- | --- | --- |
 | `Enabled` | `true` | Turns faster bush growth on or off. Off uses vanilla growth. |
 | `GrowthSpeed` | `4.0` | How many times faster bushes age. `1` is vanilla (20 days), `4` is 5 days, `10` is 2 days, `20` is 1 day. Values below `1` or invalid values use `1`; values above `100` are capped at `100`. |
+
+### Ledger
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `LedgerKey` | `L` | Key that opens the ledger. Empty turns the shortcut off; the console command still works. |
 
 ### Fishing
 
@@ -89,7 +107,7 @@ Use Generic Mod Config Menu in game, or edit `Mods/StardewTweaks/config.json` wi
 | `ExcludedFish` | empty | Fish names or Data/Fish IDs that keep their vanilla difficulty and level requirement, such as `["Catfish", "Legend"]`. The settings menu takes the same list as one comma-separated line. |
 | `ShowCatchSummary` | `true` | Whether to show the caught fish's difficulty and required fishing level. |
 
-![The lower fishing settings in Generic Mod Config Menu, showing fishing level, excluded fish and catch summary](docs/screenshots/gmcm-fishing.png)
+![The lower fishing settings in Generic Mod Config Menu, showing fishing level, excluded fish, catch summary and ledger key](docs/screenshots/gmcm-fishing.png)
 
 *The lower fishing settings in Generic Mod Config Menu, with the fishing level options, excluded fish list and catch summary switch.*
 
@@ -118,6 +136,14 @@ The game-independent rules live in `Core/` and are covered by the xunit tests in
 The mod scales bush age with a Harmony postfix on `Bush.getAge()`, since SMAPI has no event for it; saved `datePlanted` values are never modified. It edits `Data/Fish` through SMAPI's `AssetRequested` event at late priority, changes bite timing with a Harmony postfix on `FishingRod.calculateTimeUntilFishingBite` because SMAPI has no bite timing event, and shows the catch summary from a postfix on `FishingRod.pullFishFromWater`.
 
 The smoke script and `tests/capture/StardewTweaks.Capture` are test-only and are never part of the release zip. They start a fresh single-player game with a made-up farmer in a repo-local profile and stage the world at runtime. The capture script copies Generic Mod Config Menu from the game install or builds it from a pinned commit for the settings screenshots. GitHub Actions runs the unit tests and workflows checks because the game's files cannot be fetched there; the local gate builds, packages and smokes the mod.
+
+## Support
+
+Free, with nothing locked behind it. If it saves you time, you can [sponsor me on GitHub](https://github.com/sponsors/cjber), which takes no fees, or [buy me a coffee on Ko-fi](https://ko-fi.com/cjber). For help or bug reports, [join me on Discord](https://discord.gg/FpHugGxRJY) or [open an issue](https://github.com/cjber/stardew-tweaks/issues).
+
+[![Join me on Discord](https://raw.githubusercontent.com/cjber/forever-core/main/docs/discord-button.png)](https://discord.gg/FpHugGxRJY) [![Sponsor me on GitHub](https://raw.githubusercontent.com/cjber/forever-core/main/docs/github-sponsors-button.png)](https://github.com/sponsors/cjber) [![Support me on Ko-fi](https://raw.githubusercontent.com/cjber/forever-core/main/docs/kofi-button.png)](https://ko-fi.com/cjber)
+
+Made by Cillian Berragan · [cillian.dev](https://cillian.dev/) · [GitHub](https://github.com/cjber)
 
 ## Contributing
 
