@@ -40,7 +40,7 @@ GMCM="$CACHE/gmcm/GenericModConfigMenu"
 SHOTS="$CACHE/capture-shots"
 LOG="$CACHE/capture.log"
 FIFO="$CACHE/capture-stdin"
-SHOT_NAMES="tea-bush-growth harder-fishing catch-summary gmcm-settings gmcm-fishing"
+SHOT_NAMES="tea-bush-growth harder-fishing catch-summary gmcm-settings gmcm-fishing ledger-fish ledger-tea"
 
 mkdir -p "$CACHE"
 

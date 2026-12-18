@@ -74,6 +74,9 @@ public sealed class ModConfig
     /// <summary>Harder fishing settings.</summary>
     public FishingConfig Fishing { get; set; } = new FishingConfig();
 
+    /// <summary>The key that opens the ledger. A SMAPI button name such as <c>L</c>; empty or invalid disables the key.</summary>
+    public string LedgerKey { get; set; } = "L";
+
     /// <summary>Repair missing sections and invalid fishing values from a hand-edited config.json.</summary>
     public void Normalize()
     {
@@ -82,5 +85,6 @@ public sealed class ModConfig
         if (this.Fishing is null)
             this.Fishing = new FishingConfig();
         this.Fishing.Normalize();
+        this.LedgerKey = this.LedgerKey is null ? "L" : this.LedgerKey.Trim();
     }
 }

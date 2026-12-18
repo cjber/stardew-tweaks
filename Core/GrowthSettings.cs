@@ -64,6 +64,9 @@ public sealed class GrowthSettings
         return ApplyLocal(hostSpeed);
     }
 
+    /// <summary>The speed bushes actually age at: the active speed, or 1 (vanilla) when growth is off.</summary>
+    public double EffectiveSpeed => Enabled ? _speed : 1.0;
+
     /// <summary>The age a bush should act with, leaving vanilla age when growth is off.</summary>
     public int EffectiveAge(int vanillaAge)
     {

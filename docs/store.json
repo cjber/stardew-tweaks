@@ -1,13 +1,18 @@
 {
   "name": "Stardew Tweaks",
-  "summary": "Speeds up tea bush growth and makes Stardew Valley fishing harder, with a switch for each feature.",
-  "categories": ["Gameplay", "Fishing"],
-  "gameVersions": ["1.6.15"],
+  "summary": "Faster tea bush growth, harder fishing and a ledger of every fish's difficulty and every tea bush, each with its own switch.",
+  "categories": [
+    "Gameplay",
+    "Fishing"
+  ],
+  "gameVersions": [
+    "1.6.15"
+  ],
   "gallery": [
     {
       "file": "docs/screenshots/tea-bush-growth.png",
       "title": "Tea bushes grow in 5 days",
-      "description": "Three tea bushes at 4x speed: planted today, 3 days earlier and 5 days earlier from left to right."
+      "description": "A tea garden at 4x speed, planted over the last five days: the bushes grow larger from the top left to the bottom right."
     },
     {
       "file": "docs/screenshots/harder-fishing.png",
@@ -28,6 +33,16 @@
       "file": "docs/screenshots/gmcm-fishing.png",
       "title": "More fishing settings",
       "description": "Fishing level requirements, excluded fish and the catch summary switch."
+    },
+    {
+      "file": "docs/screenshots/ledger-fish.png",
+      "title": "Fish ledger",
+      "description": "Every fish with its scaled difficulty and required level, in red when your fishing level is too low."
+    },
+    {
+      "file": "docs/screenshots/ledger-tea.png",
+      "title": "Tea bush ledger",
+      "description": "Every tea bush with its location and tile, and when it is fully grown or ready to pick."
     }
   ]
 }

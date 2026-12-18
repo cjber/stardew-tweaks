@@ -7,7 +7,7 @@ SMAPI mod for Stardew Valley 1.6.15 (SMAPI 4.5.2, C# .NET 6) that bundles faster
 - Setup: install the .NET 6 and .NET 8 SDKs and Stardew Valley 1.6.15 with SMAPI. The build finds the game automatically; `GAME_PATH` overrides.
 - Gate (tests, mod build, `dist/stardew-tweaks.zip`, SMAPI smoke): `scripts/gate.sh`. `SKIP_MOD_BUILD=1` runs tests only without the game; `SKIP_SMOKE=1` skips the game launch.
 - Capture: `scripts/capture.sh` builds the mod and the test-only capture helper, starts a fresh single-player game (made-up farmer, staged in the mod at runtime) in a repo-local profile on Xvfb and writes `docs/screenshots`; it needs ImageMagick `import` and `xdotool`. `python3 scripts/build-icon.py` rebuilds `media/icon-400.png` from the hand-placed pixel art grid.
-- Release: bump `StardewTweaks/manifest.json`, `StardewTweaks/StardewTweaks.csproj` and `CHANGELOG.md`, run the gate, commit, then create a signed `vX.Y.Z` tag on `main` and push it. `release.yml` checks the version and publishes the GitHub release with the CHANGELOG notes; attach `dist/stardew-tweaks.zip` with `gh release upload`.
+- Release: bump `StardewTweaks/manifest.json` (the only file that carries the version) and `CHANGELOG.md`, run the gate, commit, then create a signed `vX.Y.Z` tag on `main` and push it. `release.yml` checks the version and publishes the GitHub release with the CHANGELOG notes; attach `dist/stardew-tweaks.zip` with `gh release upload`.
 
 ## Conventions
 

@@ -23,6 +23,8 @@ public sealed class ModEntry : Mod
     private static IModHelper ModHelper = null!;
     private static readonly GrowthSettings Growth = new GrowthSettings();
 
+    private static IReadOnlyList<FishRow> FishRows = Array.Empty<FishRow>();
+
     private bool _syncedFromHost;
 
     public override void Entry(IModHelper helper)
@@ -55,6 +57,12 @@ public sealed class ModEntry : Mod
             Text(helper, ModText.SetDescriptionKey),
             (_, args) => SetFromCommand(helper, args));
 
+        helper.ConsoleCommands.Add(
+            "tweaks_ledger",
+            Text(helper, ModText.CommandLedgerDescriptionKey),
+            (_, args) => OpenLedgerFromCommand(args));
+
+        helper.Events.Input.ButtonPressed += this.OnButtonPressed;
         helper.Events.Content.AssetRequested += this.OnAssetRequested;
         helper.Events.GameLoop.GameLaunched += this.OnGameLaunched;
         helper.Events.GameLoop.SaveLoaded += this.OnSaveLoaded;
@@ -226,6 +234,15 @@ public sealed class ModEntry : Mod
             name: () => Text(this.Helper, ModText.ShowCatchNameKey),
             tooltip: () => Text(this.Helper, ModText.ShowCatchTooltipKey),
             fieldId: "Fishing.ShowCatchSummary");
+
+        configMenu.AddSectionTitle(this.ModManifest, () => Text(this.Helper, ModText.ConfigSectionLedgerKey));
+        configMenu.AddKeybind(
+            mod: this.ModManifest,
+            getValue: () => SButton.TryParse(Config.LedgerKey, true, out SButton key) ? key : SButton.None,
+            setValue: value => Config.LedgerKey = value == SButton.None ? string.Empty : value.ToString(),
+            name: () => Text(this.Helper, ModText.ConfigLedgerKeyNameKey),
+            tooltip: () => Text(this.Helper, ModText.ConfigLedgerKeyTooltipKey),
+            fieldId: "LedgerKey");
     }
 
     private void ResetConfig(IModHelper helper)
@@ -248,6 +265,7 @@ public sealed class ModEntry : Mod
         }
 
         Config.Fishing = defaults.Fishing;
+        Config.LedgerKey = defaults.LedgerKey;
         ApplyFishingConfig();
     }
 
@@ -448,11 +466,53 @@ public sealed class ModEntry : Mod
         // Late priority so fish added by other mods are scaled too.
         e.Edit(asset =>
         {
-            if (!Config.Fishing.Enabled)
-                return;
             var data = asset.AsDictionary<string, string>().Data;
+            var before = new Dictionary<string, string>(data);
             FishingRules.EditFishData(data, Config.Fishing);
+            FishRows = Ledger.BuildFishRows(before, data);
         }, AssetEditPriority.Late);
+    }
+
+    private void OnButtonPressed(object? sender, ButtonPressedEventArgs e)
+    {
+        if (!SButton.TryParse(Config.LedgerKey, true, out SButton key) || e.Button != key)
+            return;
+
+        if (Game1.activeClickableMenu is LedgerMenu)
+            Game1.exitActiveMenu();
+        else if (Context.IsPlayerFree)
+            OpenLedger(LedgerPage.Fish);
+    }
+
+    private void OpenLedgerFromCommand(string[] args)
+    {
+        string? page = args.Length > 0 ? args[0] : null;
+        if (page is not null && !page.Equals("fish", StringComparison.OrdinalIgnoreCase) && !page.Equals("tea", StringComparison.OrdinalIgnoreCase))
+        {
+            Monitor.Log(Text(ModHelper, ModText.CommandLedgerDescriptionKey), LogLevel.Warn);
+            return;
+        }
+
+        if (Context.IsWorldReady && !Context.IsPlayerFree && Game1.activeClickableMenu is not LedgerMenu)
+        {
+            Monitor.Log(Text(ModHelper, ModText.MessageLedgerUnavailableKey), LogLevel.Warn);
+            return;
+        }
+
+        OpenLedger(page is not null && page.Equals("tea", StringComparison.OrdinalIgnoreCase) ? LedgerPage.Tea : LedgerPage.Fish);
+    }
+
+    private void OpenLedger(LedgerPage page)
+    {
+        if (!Context.IsWorldReady)
+        {
+            Monitor.Log(Text(this.Helper, ModText.MessageLedgerUnavailableKey), LogLevel.Warn);
+            return;
+        }
+
+        // The fish rows are built when Data/Fish loads, so make sure it has.
+        ModHelper.GameContent.Load<Dictionary<string, string>>("Data/Fish");
+        Game1.activeClickableMenu = new LedgerMenu(Translate(ModHelper), FishRows, Growth.EffectiveSpeed, page);
     }
 
     private static void AfterGetAge(ref int __result)
