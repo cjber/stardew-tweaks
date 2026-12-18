@@ -1,7 +1,7 @@
 {
   "Name": "Stardew Tweaks",
   "Author": "cjber",
-  "Version": "1.0.0",
+  "Version": "1.0.1",
   "Description": "Speeds up tea bush growth and makes fishing harder, with a switch for each feature.",
   "UniqueID": "cjber.StardewTweaks",
   "EntryDll": "StardewTweaks.dll",

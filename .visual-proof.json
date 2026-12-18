@@ -3,15 +3,15 @@
   "standard": "mod-look/1",
   "input_digest": "ac1e11cbb318f95167f051b4011f5b6b11eaa3f4d04cfd0972b906a4be544afd",
   "digest_scheme": 3,
-  "source_commit": "521a72094762056505fd4443415238aa7436da38",
+  "source_commit": "e684b88ea04edbd3a30c66720ff827efa7b11dad",
   "capture": {
     "script": "scripts/capture.sh",
     "where": "local",
-    "finished_at": "2026-12-18T23:03:38Z"
+    "finished_at": "2026-12-18T23:37:08Z"
   },
   "review": {
     "reviewer": "model:claude-opus-5-5",
-    "reviewed_at": "2026-12-18T23:03:53Z",
+    "reviewed_at": "2026-12-18T23:37:59Z",
     "coverage": {
       "verdict": "pass",
       "note": "Gallery shows the lead tea garden, harder fishing, catch summary, both ledger pages and both settings pages; every feature the README lists is covered once."
@@ -21,7 +21,7 @@
     {
       "path": "docs/screenshots/catch-summary.png",
       "kind": "capture",
-      "sha256": "b199814308ac58a832d6cd35e8e7400faa5507970a6e51b296fb2e8b9e20f249",
+      "sha256": "48cb176090db41ee86108a62e2d0de7a69129eda7a372c32772d072db68288a6",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -37,7 +37,7 @@
     {
       "path": "docs/screenshots/gmcm-fishing.png",
       "kind": "capture",
-      "sha256": "a646f18750cbba434aee32485026e5981db8a1d2adbbd9a3776e52cbae3be352",
+      "sha256": "91e31aed76f85f7b809be8bbbb35d3dd9488a2e8bd2d8f28bb626c88d473e5f2",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -53,7 +53,7 @@
     {
       "path": "docs/screenshots/gmcm-settings.png",
       "kind": "capture",
-      "sha256": "89a7a621a15d70ed44d48716a24de6680ec1259c56429a5b5096c866f5ba835d",
+      "sha256": "7f5c99c55d35ff810728babe709e05f07d5639acf540fc7babc6b749324f5992",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -69,7 +69,7 @@
     {
       "path": "docs/screenshots/harder-fishing.png",
       "kind": "capture",
-      "sha256": "a56da378181829c1d37b0d61c5384bef764066200a9c2f1a88fa2796b5a7965b",
+      "sha256": "9c3b3f2480f11041bcf5f7a69a085814a7d9aecef62b40aa75056aa57602964d",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -85,7 +85,7 @@
     {
       "path": "docs/screenshots/ledger-fish.png",
       "kind": "capture",
-      "sha256": "2c9b3fe73f04d235e333d5510b4472a86b24b7b6be87ca8459e296bd2ed866cf",
+      "sha256": "58a40e5fdb8e7b4b5407a9dfd702b3ccdbc0781008e4d7d0732b2983425e41e3",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -101,7 +101,7 @@
     {
       "path": "docs/screenshots/ledger-tea.png",
       "kind": "capture",
-      "sha256": "63562ef880ef000c33438d164b9d72260320e420b0f5fdaf56476a9b2e13857c",
+      "sha256": "e0b322408e11a667f0788f6730fe3abf6d50c41eb55e96421881c79d69ea4d06",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -117,7 +117,7 @@
     {
       "path": "docs/screenshots/tea-bush-growth.png",
       "kind": "capture",
-      "sha256": "dc69bebe40132182b14993a921a37ff20f5e8f8ee45b858dd0074eb3ce7279c0",
+      "sha256": "b8993bce6a3925911958636868ed31beb8f39579f21baccf6361c7a242ffdea5",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",

@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-18
+
 ### Changed
 
 - The ledger sizes its columns from the menu width, so a narrow window or a large UI scale no longer overflows; long names end in an ellipsis.
