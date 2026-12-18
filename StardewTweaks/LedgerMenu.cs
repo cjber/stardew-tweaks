@@ -234,13 +234,13 @@ public sealed class LedgerMenu : IClickableMenu
             this.DrawRowBackground(b, area, i);
             line.Item.drawInMenu(b, new Vector2(area.X + 8, area.Y + 4), 1f, 1f, 0.9f, StackDrawType.Hide);
 
-            int nameX = area.X + 88;
-            Utility.drawTextWithShadow(b, Fit(line.Name, Game1.dialogueFont, 300), Game1.dialogueFont, new Vector2(nameX, area.Y + 6), Ink);
-            Utility.drawTextWithShadow(b, this.text(line.Caught ? ModText.LedgerFishCaughtKey : ModText.LedgerFishNotCaughtKey), Game1.smallFont, new Vector2(nameX, area.Y + 44), line.Caught ? Good : Faint);
-
-            int columnX = area.X + 385;
-            Utility.drawTextWithShadow(b, line.Difficulty, Game1.smallFont, new Vector2(columnX, area.Y + 24), Ink);
-            Utility.drawTextWithShadow(b, line.Level, Game1.smallFont, new Vector2(columnX + 255, area.Y + 24), line.CanBite ? Good : Bad);
+            Column[] columns = LedgerLayout.Split(area.Width, LedgerLayout.FishWeights);
+            Column name = columns[0];
+            Utility.drawTextWithShadow(b, Fit(line.Name, Game1.dialogueFont, name.Width), Game1.dialogueFont, new Vector2(area.X + name.X, area.Y + 6), Ink);
+            string caught = this.text(line.Caught ? ModText.LedgerFishCaughtKey : ModText.LedgerFishNotCaughtKey);
+            Utility.drawTextWithShadow(b, Fit(caught, Game1.smallFont, name.Width), Game1.smallFont, new Vector2(area.X + name.X, area.Y + 44), line.Caught ? Good : Faint);
+            Utility.drawTextWithShadow(b, Fit(line.Difficulty, Game1.smallFont, columns[1].Width), Game1.smallFont, new Vector2(area.X + columns[1].X, area.Y + 24), Ink);
+            Utility.drawTextWithShadow(b, Fit(line.Level, Game1.smallFont, columns[2].Width), Game1.smallFont, new Vector2(area.X + columns[2].X, area.Y + 24), line.CanBite ? Good : Bad);
         }
     }
 
@@ -258,15 +258,16 @@ public sealed class LedgerMenu : IClickableMenu
             Rectangle area = this.RowArea(i);
             this.DrawRowBackground(b, area, i);
             this.teaIcon.drawInMenu(b, new Vector2(area.X + 8, area.Y + 4), 1f, 1f, 0.9f, StackDrawType.Hide);
-            Utility.drawTextWithShadow(b, Fit(line.Place, Game1.dialogueFont, 380), Game1.dialogueFont, new Vector2(area.X + 88, area.Y + 6), Ink);
-            Utility.drawTextWithShadow(b, line.Tile, Game1.smallFont, new Vector2(area.X + 88, area.Y + 44), Faint);
+            Column[] columns = LedgerLayout.Split(area.Width, LedgerLayout.TeaWeights);
+            Utility.drawTextWithShadow(b, Fit(line.Place, Game1.dialogueFont, columns[0].Width), Game1.dialogueFont, new Vector2(area.X + columns[0].X, area.Y + 6), Ink);
+            Utility.drawTextWithShadow(b, Fit(line.Tile, Game1.smallFont, columns[0].Width), Game1.smallFont, new Vector2(area.X + columns[0].X, area.Y + 44), Faint);
             Color color = line.Stage switch
             {
                 TeaStage.ReadyToPick => Good,
                 TeaStage.Resting => Faint,
                 _ => Ink,
             };
-            Utility.drawTextWithShadow(b, line.Status, Game1.smallFont, new Vector2(area.X + 470, area.Y + 24), color);
+            Utility.drawTextWithShadow(b, Fit(line.Status, Game1.smallFont, columns[1].Width), Game1.smallFont, new Vector2(area.X + columns[1].X, area.Y + 24), color);
         }
     }
 

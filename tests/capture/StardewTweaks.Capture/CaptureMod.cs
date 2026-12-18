@@ -31,6 +31,7 @@ public sealed class CaptureMod : Mod
     private const string FishingLocation = "Beach";
 
     private Point farmerTile;
+    private int? lockedTime;
     private Vector2? cameraCenter;
     private Vector2 bobberSpot;
     private DateTime catchDeadline;
@@ -59,6 +60,14 @@ public sealed class CaptureMod : Mod
         Game1.options.hardwareCursor = true;
         this.HoldBobberBar();
         this.HoldCamera();
+        if (this.lockedTime is int time)
+        {
+            // The clock would otherwise move the light on while the shot is staged.
+            Game1.timeOfDay = time;
+            Game1.gameTimeInterval = 0;
+            // Stardew subtracts the ambient colour from the lit scene: taking away blue and a little green leaves amber.
+            Game1.ambientLight = new Color(0, 40, 110);
+        }
 
         if (!this.loadRequested && Game1.activeClickableMenu is TitleMenu titleMenu)
         {
@@ -171,6 +180,63 @@ public sealed class CaptureMod : Mod
         }
         if (!foundCatfish)
             throw new InvalidOperationException("Catfish entry not found in Data/Fish");
+
+        this.CheckPottedTea();
+    }
+
+    /// <summary>
+    /// A grown tea bush in a garden pot, outdoors and in the greenhouse, on the leaf day: the ledger must call it
+    /// ready to pick exactly when the game says it carries leaves, and must not call an out-of-season one ready.
+    /// </summary>
+    private void CheckPottedTea()
+    {
+        int daysPlayed = (int)Game1.stats.DaysPlayed;
+        // (location, season, expected stage name)
+        var cases = new[]
+        {
+            (Place: "Farm", Season: "spring", Pot: true),
+            (Place: "Farm", Season: "winter", Pot: true),
+            (Place: "Greenhouse", Season: "spring", Pot: true),
+            (Place: "Greenhouse", Season: "winter", Pot: true),
+            (Place: "Greenhouse", Season: "winter", Pot: false),
+            (Place: "FarmHouse", Season: "winter", Pot: true),
+        };
+        foreach (var item in cases)
+        {
+            GameLocation location = Game1.getLocationFromName(item.Place);
+            Game1.currentSeason = item.Season;
+            Game1.dayOfMonth = 22;
+            var tile = new Vector2(3, 3);
+            location.objects.Remove(tile);
+            location.largeTerrainFeatures.RemoveWhere(f => f.Tile == tile);
+            var bush = new Bush(tile, Bush.greenTeaBush, location, daysPlayed - 25);
+            if (item.Pot)
+            {
+                var pot = new StardewValley.Objects.IndoorPot(tile) { Location = location };
+                pot.bush.Value = bush;
+                bush.Location = location;
+                location.objects.Add(tile, pot);
+                pot.DayUpdate();
+            }
+            else
+            {
+                location.largeTerrainFeatures.Add(bush);
+                bush.dayUpdate();
+            }
+            this.Monitor.Log($"smoke pot {item.Place} {item.Season} pot={item.Pot} inBloom={bush.inBloom()} ready={bush.readyForHarvest()} offset={bush.tileSheetOffset.Value} season={location.GetSeason()} greenhouse={location.IsGreenhouse} outdoors={location.IsOutdoors}", LogLevel.Info);
+            this.Monitor.Log($"smoke pot ledger {this.LedgerTeaStages()}", LogLevel.Info);
+            location.objects.Remove(tile);
+            location.largeTerrainFeatures.RemoveWhere(f => f.Tile == tile);
+        }
+    }
+
+    private string LedgerTeaStages()
+    {
+        this.OpenLedger("tea");
+        object tea = Member(Game1.activeClickableMenu, "tea");
+        string stages = string.Join(",", ((System.Collections.IEnumerable)tea).Cast<object>().Select(line => Member(line, "Stage").ToString()));
+        Game1.exitActiveMenu();
+        return stages;
     }
 
     private void RunCaptureStep()
@@ -183,7 +249,15 @@ public sealed class CaptureMod : Mod
                 break;
             case 1:
                 this.TakeScreenshot("tea-bush-growth");
-                this.Next(1.5);
+                // A second angle, kept beside the gallery shots in the capture folder so the lead is picked from two.
+                this.cameraCenter = new Vector2((this.farmerTile.X + 7) * 64, (this.farmerTile.Y + 1) * 64);
+                this.step = 21;
+                this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(1);
+                break;
+            case 21:
+                this.TakeScreenshot("tea-bush-growth-candidate");
+                this.step = 2;
+                this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(0.5);
                 break;
             case 2:
                 this.PrepareFishingScene();
@@ -320,49 +394,107 @@ public sealed class CaptureMod : Mod
     {
         this.PrepareWindowAndWeather();
         this.ArrangeInventory();
-        // Late afternoon, so the garden is lit warmly.
-        Game1.timeOfDay = 1740;
+        // Dusk, so the garden is lit golden.
+        Game1.timeOfDay = 1930;
+        this.lockedTime = 1930;
         GameLocation location = Game1.getLocationFromName(TeaLocation);
         Point door = ((Farm)location).GetMainFarmHouseEntry();
-        // A tea garden of two rows beside the farmhouse path, two tiles apart so every bush stands clear of its neighbour.
         var origin = new Point(door.X - 9, door.Y + 4);
-        for (int ty = origin.Y - 1; ty < origin.Y + 5; ty++)
-        {
-            for (int tx = origin.X - 3; tx < origin.X + 9; tx++)
-            {
-                var tile = new Vector2(tx, ty);
-                location.objects.Remove(tile);
-                location.terrainFeatures.Remove(tile);
-            }
-        }
-        location.resourceClumps.RemoveWhere(clump => clump.Tile.X >= origin.X - 3 && clump.Tile.X < origin.X + 9 && clump.Tile.Y >= origin.Y - 2 && clump.Tile.Y < origin.Y + 5);
+        this.BuildTeaGarden(location, origin);
 
-        // From a bush planted today to one planted five days ago (4x growth), row by row.
-        int[][] ages = { new[] { 0, 1, 2, 3 }, new[] { 3, 4, 5, 5 } };
-        for (int r = 0; r < ages.Length; r++)
-        {
-            for (int c = 0; c < ages[r].Length; c++)
-            {
-                var tile = new Vector2(origin.X + 2 + c * 2, origin.Y + r * 2);
-                location.largeTerrainFeatures.Add(new Bush(tile, Bush.greenTeaBush, location, (int)Game1.stats.DaysPlayed - ages[r][c]));
-                this.Monitor.Log($"staged tea bush at {tile.X},{tile.Y} age={ages[r][c]}", LogLevel.Info);
-            }
-        }
-
-        // The farmer stands left of the first row, with the axe selected.
+        // The farmer stands on the path left of the first bush, scythe in hand.
         this.farmerTile = new Point(origin.X, origin.Y + 1);
-        this.cameraCenter = new Vector2((origin.X + 4) * 64 + 32, (origin.Y + 1) * 64 + 32);
+        this.cameraCenter = new Vector2((origin.X + 5) * 64, (origin.Y + 1) * 64 + 32);
         Game1.options.desiredBaseZoomLevel = 2f;
         Game1.options.desiredUIScale = 1f;
         Game1.warpFarmer(TeaLocation, this.farmerTile.X, this.farmerTile.Y, 1);
         Game1.player.FacingDirection = 1;
         Game1.player.Halt();
-        Game1.player.CurrentToolIndex = 0;
+        this.SelectTool<StardewValley.Tools.MeleeWeapon>();
         this.Monitor.Log($"prepared tea scene at {TeaLocation} {this.farmerTile.X},{this.farmerTile.Y}", LogLevel.Info);
+    }
+
+    /// <summary>
+    /// A tended corner of the farm: a lawn, a cobbled path between two rows of tea bushes from a day-old sapling to
+    /// ones in leaf, a fence, a tulip bed, a scarecrow and a tea bush in a garden pot.
+    /// </summary>
+    private void BuildTeaGarden(GameLocation location, Point origin)
+    {
+        const int left = -4, right = 13, top = -5, bottom = 7;
+        for (int dy = top; dy < bottom; dy++)
+        {
+            for (int dx = left; dx < right; dx++)
+            {
+                var tile = new Vector2(origin.X + dx, origin.Y + dy);
+                location.objects.Remove(tile);
+                location.terrainFeatures.Remove(tile);
+                location.largeTerrainFeatures.RemoveWhere(f => f.Tile == tile);
+                // Tilled, watered soil under every bush; a patchy lawn behind the bed and beyond the fence; the path row stays clear.
+                bool bush = dy is 0 or 2 && dx is >= 2 and <= 9;
+                bool lawn = dy < -2 || dy > 3 || dx < -1 && dy != 1;
+                if (bush)
+                    location.terrainFeatures.Add(tile, new StardewValley.TerrainFeatures.HoeDirt(1));
+                else if (lawn && (dx + dy) % 3 == 0)
+                    location.terrainFeatures.Add(tile, new StardewValley.TerrainFeatures.Grass(StardewValley.TerrainFeatures.Grass.springGrass, 2));
+            }
+        }
+        location.resourceClumps.RemoveWhere(clump => clump.Tile.X >= origin.X + left && clump.Tile.X < origin.X + right && clump.Tile.Y >= origin.Y + top && clump.Tile.Y < origin.Y + bottom);
+
+        for (int dx = left; dx < right; dx++)
+        {
+            var tile = new Vector2(origin.X + dx, origin.Y + 1);
+            location.terrainFeatures.Add(tile, new StardewValley.TerrainFeatures.Flooring("8"));
+        }
+
+        // Two rows of tea bushes from a sapling planted today to bushes in leaf (4x growth: five days is grown).
+        int daysPlayed = (int)Game1.stats.DaysPlayed;
+        int[][] ages = { new[] { 0, 1, 2, 3 }, new[] { 4, 5, 5, 5 } };
+        for (int r = 0; r < ages.Length; r++)
+        {
+            for (int c = 0; c < ages[r].Length; c++)
+            {
+                var tile = new Vector2(origin.X + 2 + c * 2, origin.Y + r * 2);
+                var bush = new Bush(tile, Bush.greenTeaBush, location, daysPlayed - ages[r][c]);
+                if (ages[r][c] >= 5)
+                    bush.tileSheetOffset.Value = 1;
+                location.largeTerrainFeatures.Add(bush);
+                this.Monitor.Log($"staged tea bush at {tile.X},{tile.Y} age={ages[r][c]}", LogLevel.Info);
+            }
+        }
+
+        // A fence behind the top row, so no bush stands behind a post.
+        for (int dx = 1; dx <= 8; dx++)
+            location.objects.Add(new Vector2(origin.X + dx, origin.Y - 1), new StardewValley.Fence(new Vector2(origin.X + dx, origin.Y - 1), "322", false));
+
+        // A tulip bed at the end of the path.
+        {
+            for (int dx = 10; dx <= 11; dx++)
+            {
+                var tile = new Vector2(origin.X + dx, origin.Y + 2);
+                location.terrainFeatures.Remove(tile);
+                var dirt = new StardewValley.TerrainFeatures.HoeDirt(1, new Crop("427", (int)tile.X, (int)tile.Y, location));
+                dirt.crop.growCompletely();
+                location.terrainFeatures.Add(tile, dirt);
+            }
+        }
+
+        // A tea bush in a garden pot at the end of the path, in leaf.
+        var potTile = new Vector2(origin.X + 10, origin.Y + 1);
+        location.terrainFeatures.Remove(potTile);
+        var pot = new StardewValley.Objects.IndoorPot(potTile) { Location = location };
+        pot.bush.Value = new Bush(potTile, Bush.greenTeaBush, location, daysPlayed - 5) { Location = location };
+        pot.bush.Value.tileSheetOffset.Value = 1;
+        location.objects.Add(potTile, pot);
+
+        var scarecrowTile = new Vector2(origin.X - 1, origin.Y - 1);
+        StardewValley.Object scarecrow = ItemRegistry.Create<StardewValley.Object>("(BC)8");
+        scarecrow.TileLocation = scarecrowTile;
+        location.objects.Add(scarecrowTile, scarecrow);
     }
 
     private void PrepareFishingScene()
     {
+        this.lockedTime = null;
         Game1.hudMessages.Clear();
         Game1.timeOfDay = 1000;
         // Octopus bites at the Beach in summer, in any weather, so the shot matches the game's own fish data.
