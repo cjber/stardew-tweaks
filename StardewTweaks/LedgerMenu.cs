@@ -24,7 +24,7 @@ public enum LedgerPage
 internal sealed record FishLine(Item Item, string Name, string Difficulty, string Level, bool CanBite, bool Caught);
 
 /// <summary>One tea bush line, ready to draw.</summary>
-internal sealed record TeaLine(string Where, string Status, TeaStage Stage);
+internal sealed record TeaLine(string Place, string Tile, string Status, TeaStage Stage);
 
 /// <summary>A menu listing every fish with its difficulty and level requirement, and every tea bush with when it is ready.</summary>
 public sealed class LedgerMenu : IClickableMenu
@@ -92,7 +92,7 @@ public sealed class LedgerMenu : IClickableMenu
                 TeaStage stage = Ledger.ClassifyTea(age, speed, bush.readyForHarvest(), canBloom);
                 string status = ModText.LedgerTeaStatus(text, stage, Ledger.DaysToMature(age, speed), Ledger.DaysUntilLeaves(Game1.dayOfMonth));
                 Point tile = bush.Tile.ToPoint();
-                lines.Add(new TeaLine(ModText.LedgerTeaWhere(text, location.DisplayName, tile.X, tile.Y), status, stage));
+                lines.Add(new TeaLine(location.DisplayName, ModText.LedgerTeaTile(text, tile.X, tile.Y), status, stage));
             }
             return true;
         });
@@ -103,7 +103,7 @@ public sealed class LedgerMenu : IClickableMenu
 
     private void Layout()
     {
-        this.width = Math.Min(1100, Game1.uiViewport.Width - 64);
+        this.width = Math.Min(1040, Game1.uiViewport.Width - 64);
         this.height = Math.Min(820, Game1.uiViewport.Height - 64);
         Vector2 origin = Utility.getTopLeftPositionForCenteringOnScreen(this.width, this.height);
         this.xPositionOnScreen = (int)origin.X;
@@ -176,7 +176,8 @@ public sealed class LedgerMenu : IClickableMenu
 
     public override void draw(SpriteBatch b)
     {
-        b.Draw(Game1.fadeToBlackRect, Game1.graphics.GraphicsDevice.Viewport.Bounds, Color.Black * 0.5f);
+        if (!Game1.options.showClearBackgrounds)
+            b.Draw(Game1.fadeToBlackRect, Game1.graphics.GraphicsDevice.Viewport.Bounds, Color.Black * 0.5f);
         drawTextureBox(b, Game1.menuTexture, new Rectangle(0, 256, 60, 60), this.xPositionOnScreen, this.yPositionOnScreen, this.width, this.height, Color.White, 1f);
 
         int left = this.xPositionOnScreen + Margin;
@@ -257,14 +258,15 @@ public sealed class LedgerMenu : IClickableMenu
             Rectangle area = this.RowArea(i);
             this.DrawRowBackground(b, area, i);
             sapling.drawInMenu(b, new Vector2(area.X + 8, area.Y + 4), 1f, 1f, 0.9f, StackDrawType.Hide);
-            Utility.drawTextWithShadow(b, Fit(line.Where, Game1.dialogueFont, 380), Game1.dialogueFont, new Vector2(area.X + 88, area.Y + 14), Ink);
+            Utility.drawTextWithShadow(b, Fit(line.Place, Game1.dialogueFont, 380), Game1.dialogueFont, new Vector2(area.X + 88, area.Y + 6), Ink);
+            Utility.drawTextWithShadow(b, line.Tile, Game1.smallFont, new Vector2(area.X + 88, area.Y + 44), Faint);
             Color color = line.Stage switch
             {
                 TeaStage.ReadyToPick => Good,
                 TeaStage.Resting => Faint,
                 _ => Ink,
             };
-            Utility.drawTextWithShadow(b, line.Status, Game1.smallFont, new Vector2(area.X + 520, area.Y + 24), color);
+            Utility.drawTextWithShadow(b, line.Status, Game1.smallFont, new Vector2(area.X + 470, area.Y + 24), color);
         }
     }
 

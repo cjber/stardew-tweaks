@@ -159,10 +159,11 @@ public class ModTextTests
     public void Ledger_fish_text_shows_the_change_and_flags_a_level_that_is_too_low()
     {
         var harder = new FishRow("128", "Pufferfish", 80, 115, 4, 5);
-        var same = new FishRow("131", "Sardine", 30, 30, 1, 1);
+        var same = new FishRow("131", "Sardine", 30, 30, 0, 0);
 
         Assert.Equal("Difficulty 80 to 115", ModText.LedgerDifficulty(Translate, harder));
         Assert.Equal("Difficulty 30", ModText.LedgerDifficulty(Translate, same));
+        Assert.Equal("Any level", ModText.LedgerLevel(Translate, same, 1));
         Assert.Equal("Level 5", ModText.LedgerLevel(Translate, harder, 6));
         Assert.Equal("Level 5 (yours is 3)", ModText.LedgerLevel(Translate, harder, 3));
         Assert.Equal("2 of 9 fish are harder. You have caught 4.", ModText.LedgerFishSummary(Translate, 2, 9, 4));
@@ -171,12 +172,13 @@ public class ModTextTests
     [Fact]
     public void Ledger_tea_text_covers_each_stage()
     {
-        Assert.Equal("Fully grown in 3 day(s)", ModText.LedgerTeaStatus(Translate, TeaStage.Growing, 3, null));
-        Assert.Equal("Leaves come in on day 22, in 7 day(s)", ModText.LedgerTeaStatus(Translate, TeaStage.Mature, 0, 7));
+        Assert.Equal("Fully grown in 3 days", ModText.LedgerTeaStatus(Translate, TeaStage.Growing, 3, null));
+        Assert.Equal("Leaves on day 22, in 7 days", ModText.LedgerTeaStatus(Translate, TeaStage.Mature, 0, 7));
         Assert.Equal("Picked for this season", ModText.LedgerTeaStatus(Translate, TeaStage.Mature, 0, null));
         Assert.Equal("Ready to pick", ModText.LedgerTeaStatus(Translate, TeaStage.ReadyToPick, 0, null));
         Assert.Equal("Resting until spring", ModText.LedgerTeaStatus(Translate, TeaStage.Resting, 0, null));
-        Assert.Equal("Forest, tile 12, 34", ModText.LedgerTeaWhere(Translate, "Forest", 12, 34));
-        Assert.Equal("3 tea bush(es) planted, 1 ready to pick.", ModText.LedgerTeaSummary(Translate, 3, 1));
+        Assert.Equal("Fully grown in 1 day", ModText.LedgerTeaStatus(Translate, TeaStage.Growing, 1, null));
+        Assert.Equal("Tile 12, 34", ModText.LedgerTeaTile(Translate, 12, 34));
+        Assert.Equal("Tea bushes planted: 3. Ready to pick: 1.", ModText.LedgerTeaSummary(Translate, 3, 1));
     }
 }

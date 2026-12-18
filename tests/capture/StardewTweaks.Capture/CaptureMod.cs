@@ -26,7 +26,8 @@ public sealed class CaptureMod : Mod
     private bool saveLoaded;
     private int step;
     private DateTime stepAt;
-    private const string TeaLocation = "Forest";
+    private const string TeaLocation = "Farm";
+    private const string ForestLocation = "Forest";
     private const string FishingLocation = "Beach";
 
     private Point farmerTile;
@@ -109,6 +110,7 @@ public sealed class CaptureMod : Mod
         Game1.player.addItemToInventory(new FishingRod());
         // A new game scatters weeds, twigs and stones across the forest; the tea row needs open grass.
         Game1.getLocationFromName(TeaLocation).objects.Clear();
+        Game1.getLocationFromName(ForestLocation).objects.Clear();
         // The new-player controls panel is shown until the game's own tutorial flags are set.
         Game1.player.mailReceived.Add("button_tut_1");
         Game1.player.mailReceived.Add("button_tut_2");
@@ -118,7 +120,7 @@ public sealed class CaptureMod : Mod
         // An earlier catch of the shot fish, so the catch shows no first-catch banner or new record.
         Game1.player.fishCaught.Add("(O)" + this.FindFish().Key, new[] { 3, 40 });
         // Warping into a shot location must not start one of its story events.
-        foreach (string location in new[] { TeaLocation, FishingLocation })
+        foreach (string location in new[] { TeaLocation, ForestLocation, FishingLocation })
             foreach (string key in this.Helper.GameContent.Load<Dictionary<string, string>>("Data/Events/" + location).Keys)
                 Game1.player.eventsSeen.Add(key.Split('/')[0]);
     }
@@ -318,29 +320,39 @@ public sealed class CaptureMod : Mod
     {
         this.PrepareWindowAndWeather();
         this.ArrangeInventory();
+        // Late afternoon, so the garden is lit warmly.
+        Game1.timeOfDay = 1740;
         GameLocation location = Game1.getLocationFromName(TeaLocation);
-        Point origin = this.FindOpenGrass(location, 9, 4);
-        int row = origin.Y + 1;
-        this.Monitor.Log($"open grass at {TeaLocation} {origin.X},{origin.Y}", LogLevel.Info);
-        // Wild grass tufts would grow through the bushes; clear the planting area.
-        for (int ty = origin.Y; ty < origin.Y + 4; ty++)
-            for (int tx = origin.X; tx < origin.X + 9; tx++)
-                location.terrainFeatures.Remove(new Vector2(tx, ty));
-
-        // One bush per visible growth stage: planted today, three days ago and five days ago (4x growth).
-        int daysPlayed = (int)Game1.stats.DaysPlayed;
-        int[] ages = { 0, 3, 5 };
-        for (int i = 0; i < ages.Length; i++)
+        Point door = ((Farm)location).GetMainFarmHouseEntry();
+        // A tea garden of two rows beside the farmhouse path, two tiles apart so every bush stands clear of its neighbour.
+        var origin = new Point(door.X - 9, door.Y + 4);
+        for (int ty = origin.Y - 1; ty < origin.Y + 5; ty++)
         {
-            var tile = new Vector2(origin.X + 3 + i * 2, row);
-            location.largeTerrainFeatures.Add(new Bush(tile, Bush.greenTeaBush, location, daysPlayed - ages[i]));
-            this.Monitor.Log($"staged tea bush {i} at {tile.X},{tile.Y} age={ages[i]}", LogLevel.Info);
+            for (int tx = origin.X - 3; tx < origin.X + 9; tx++)
+            {
+                var tile = new Vector2(tx, ty);
+                location.objects.Remove(tile);
+                location.terrainFeatures.Remove(tile);
+            }
+        }
+        location.resourceClumps.RemoveWhere(clump => clump.Tile.X >= origin.X - 3 && clump.Tile.X < origin.X + 9 && clump.Tile.Y >= origin.Y - 2 && clump.Tile.Y < origin.Y + 5);
+
+        // From a bush planted today to one planted five days ago (4x growth), row by row.
+        int[][] ages = { new[] { 0, 1, 2, 3 }, new[] { 3, 4, 5, 5 } };
+        for (int r = 0; r < ages.Length; r++)
+        {
+            for (int c = 0; c < ages[r].Length; c++)
+            {
+                var tile = new Vector2(origin.X + 2 + c * 2, origin.Y + r * 2);
+                location.largeTerrainFeatures.Add(new Bush(tile, Bush.greenTeaBush, location, (int)Game1.stats.DaysPlayed - ages[r][c]));
+                this.Monitor.Log($"staged tea bush at {tile.X},{tile.Y} age={ages[r][c]}", LogLevel.Info);
+            }
         }
 
-        // The farmer stands two tiles left of the row, holding no tool so no tile highlight lands on the plants.
-        this.farmerTile = new Point(origin.X + 1, row);
-        this.cameraCenter = new Vector2((origin.X + 4) * 64 + 32, row * 64);
-        Game1.options.desiredBaseZoomLevel = 3f;
+        // The farmer stands left of the first row, holding no tool so no tile highlight lands on the plants.
+        this.farmerTile = new Point(origin.X, origin.Y);
+        this.cameraCenter = new Vector2((origin.X + 5) * 64 + 32, (origin.Y + 1) * 64 + 32);
+        Game1.options.desiredBaseZoomLevel = 2.5f;
         Game1.options.desiredUIScale = 1f;
         Game1.warpFarmer(TeaLocation, this.farmerTile.X, this.farmerTile.Y, 1);
         Game1.player.FacingDirection = 1;
@@ -527,6 +539,7 @@ public sealed class CaptureMod : Mod
         Game1.currentSeason = "spring";
         Game1.setGraphicsForSeason();
         Game1.warpFarmer(TeaLocation, this.farmerTile.X, this.farmerTile.Y, 1);
+        Game1.timeOfDay = 1000;
         Game1.options.desiredBaseZoomLevel = 3f;
         Game1.player.FacingDirection = 1;
         Game1.player.Halt();
@@ -545,12 +558,15 @@ public sealed class CaptureMod : Mod
                 Game1.player.fishCaught.TryAdd("(O)" + entry.Key, new[] { 2, 30 });
         }
 
-        Farm farm = Game1.getFarm();
+        // The garden by the farmhouse is already planted; add an older row in the forest.
+        GameLocation forest = Game1.getLocationFromName(ForestLocation);
         int daysPlayed = (int)Game1.stats.DaysPlayed;
-        farm.largeTerrainFeatures.Add(new Bush(new Vector2(60, 20), Bush.greenTeaBush, farm, daysPlayed - 9));
-        farm.largeTerrainFeatures.Add(new Bush(new Vector2(62, 20), Bush.greenTeaBush, farm, daysPlayed - 1));
-        GameLocation forest = Game1.getLocationFromName(TeaLocation);
-        foreach (Bush bush in forest.largeTerrainFeatures.OfType<Bush>().Where(b => b.size.Value == Bush.greenTeaBush && daysPlayed - b.datePlanted.Value == 5))
+        foreach ((int x, int age) in new[] { (60, 9), (62, 1), (64, 5) })
+        {
+            var bush = new Bush(new Vector2(x, 90), Bush.greenTeaBush, forest, daysPlayed - age);
+            forest.largeTerrainFeatures.Add(bush);
+        }
+        foreach (Bush bush in Game1.getFarm().largeTerrainFeatures.OfType<Bush>().Where(bush => bush.size.Value == Bush.greenTeaBush && daysPlayed - bush.datePlanted.Value == 5))
             bush.tileSheetOffset.Value = 1;
     }
 
@@ -566,12 +582,20 @@ public sealed class CaptureMod : Mod
             throw new InvalidOperationException("the ledger did not open");
         if (page == "fish")
         {
-            for (int i = 0; i < LedgerScroll; i++)
+            // Scroll the list, which is ordered by required level then difficulty, so the Octopus sits near the top.
+            var rows = this.Helper.GameContent.Load<Dictionary<string, string>>("Data/Fish").Values
+                .Select(raw => raw.Split('/'))
+                .Where(fields => fields.Length > 12)
+                .Select(fields => (Name: fields[0], Difficulty: int.Parse(fields[1]), Level: int.Parse(fields[12])))
+                .OrderBy(row => row.Level).ThenBy(row => row.Difficulty).ThenBy(row => row.Name, StringComparer.Ordinal)
+                .ToList();
+            int top = Math.Max(0, rows.FindIndex(row => row.Name == FishName) - LedgerRowsAbove);
+            for (int i = 0; i < top; i++)
                 Game1.activeClickableMenu.receiveScrollWheelAction(-1);
         }
     }
 
-    private const int LedgerScroll = 12;
+    private const int LedgerRowsAbove = 2;
 
     private void OpenConfigMenu()
     {

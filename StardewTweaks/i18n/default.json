@@ -64,14 +64,17 @@
   "ledger.fish.level-locked": "Level {{level}} (yours is {{current}})",
   "ledger.fish.caught": "Caught",
   "ledger.fish.not-caught": "Not caught",
-  "ledger.tea.summary": "{{count}} tea bush(es) planted, {{ready}} ready to pick.",
+  "ledger.tea.summary": "Tea bushes planted: {{count}}. Ready to pick: {{ready}}.",
   "ledger.tea.empty": "No tea bushes planted yet.",
-  "ledger.tea.where": "{{location}}, tile {{x}}, {{y}}",
-  "ledger.tea.growing": "Fully grown in {{days}} day(s)",
-  "ledger.tea.mature": "Leaves come in on day 22, in {{days}} day(s)",
+  "ledger.tea.growing": "Fully grown in {{days}}",
+  "ledger.tea.mature": "Leaves on day 22, in {{days}}",
   "ledger.tea.picked": "Picked for this season",
   "ledger.tea.ready": "Ready to pick",
   "ledger.tea.resting": "Resting until spring",
   "command.ledger.description": "Open the ledger of fish difficulty and tea bushes. Use tweaks_ledger tea for the tea page.",
-  "message.ledger-unavailable": "Load a save before opening the ledger."
+  "message.ledger-unavailable": "Load a save before opening the ledger.",
+  "ledger.fish.level-any": "Any level",
+  "ledger.days.one": "{{days}} day",
+  "ledger.days.other": "{{days}} days",
+  "ledger.tea.tile": "Tile {{x}}, {{y}}"
 }

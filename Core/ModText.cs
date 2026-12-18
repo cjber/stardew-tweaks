@@ -71,11 +71,14 @@ public static class ModText
     public const string LedgerFishDifficultySameKey = "ledger.fish.difficulty-same";
     public const string LedgerFishLevelKey = "ledger.fish.level";
     public const string LedgerFishLevelLockedKey = "ledger.fish.level-locked";
+    public const string LedgerFishLevelAnyKey = "ledger.fish.level-any";
+    public const string LedgerDaysOneKey = "ledger.days.one";
+    public const string LedgerDaysOtherKey = "ledger.days.other";
+    public const string LedgerTeaTileKey = "ledger.tea.tile";
     public const string LedgerFishCaughtKey = "ledger.fish.caught";
     public const string LedgerFishNotCaughtKey = "ledger.fish.not-caught";
     public const string LedgerTeaSummaryKey = "ledger.tea.summary";
     public const string LedgerTeaEmptyKey = "ledger.tea.empty";
-    public const string LedgerTeaWhereKey = "ledger.tea.where";
     public const string LedgerTeaGrowingKey = "ledger.tea.growing";
     public const string LedgerTeaMatureKey = "ledger.tea.mature";
     public const string LedgerTeaPickedKey = "ledger.tea.picked";
@@ -150,11 +153,14 @@ public static class ModText
         LedgerFishDifficultySameKey,
         LedgerFishLevelKey,
         LedgerFishLevelLockedKey,
+        LedgerFishLevelAnyKey,
+        LedgerDaysOneKey,
+        LedgerDaysOtherKey,
+        LedgerTeaTileKey,
         LedgerFishCaughtKey,
         LedgerFishNotCaughtKey,
         LedgerTeaSummaryKey,
         LedgerTeaEmptyKey,
-        LedgerTeaWhereKey,
         LedgerTeaGrowingKey,
         LedgerTeaMatureKey,
         LedgerTeaPickedKey,
@@ -270,6 +276,9 @@ public static class ModText
     /// <summary>The ledger's level column, noting the player's own level when it is too low.</summary>
     public static string LedgerLevel(Func<string, string> translate, FishRow row, int fishingLevel)
     {
+        if (row.Level <= 0)
+            return translate(LedgerFishLevelAnyKey);
+
         return Format(
             translate(row.CanBite(fishingLevel) ? LedgerFishLevelKey : LedgerFishLevelLockedKey),
             ("level", Number(row.Level)),
@@ -288,10 +297,16 @@ public static class ModText
         return Format(translate(LedgerTeaSummaryKey), ("count", Number(count)), ("ready", Number(ready)));
     }
 
-    /// <summary>Where a tea bush stands, as the location and tile.</summary>
-    public static string LedgerTeaWhere(Func<string, string> translate, string location, int x, int y)
+    /// <summary>The tile a tea bush stands on.</summary>
+    public static string LedgerTeaTile(Func<string, string> translate, int x, int y)
     {
-        return Format(translate(LedgerTeaWhereKey), ("location", location), ("x", Number(x)), ("y", Number(y)));
+        return Format(translate(LedgerTeaTileKey), ("x", Number(x)), ("y", Number(y)));
+    }
+
+    /// <summary>A day count with its singular or plural noun.</summary>
+    public static string LedgerDays(Func<string, string> translate, int days)
+    {
+        return Format(translate(days == 1 ? LedgerDaysOneKey : LedgerDaysOtherKey), ("days", Number(days)));
     }
 
     /// <summary>A tea bush's status line.</summary>
@@ -299,10 +314,10 @@ public static class ModText
     {
         return stage switch
         {
-            TeaStage.Growing => Format(translate(LedgerTeaGrowingKey), ("days", Number(daysToMature))),
+            TeaStage.Growing => Format(translate(LedgerTeaGrowingKey), ("days", LedgerDays(translate, daysToMature))),
             TeaStage.ReadyToPick => translate(LedgerTeaReadyKey),
             TeaStage.Resting => translate(LedgerTeaRestingKey),
-            _ when daysUntilLeaves is int days => Format(translate(LedgerTeaMatureKey), ("days", Number(days))),
+            _ when daysUntilLeaves is int days => Format(translate(LedgerTeaMatureKey), ("days", LedgerDays(translate, days))),
             _ => translate(LedgerTeaPickedKey),
         };
     }
