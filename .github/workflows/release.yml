@@ -39,4 +39,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.release.outputs.version }}
-        run: gh release create "$GITHUB_REF_NAME" --title "Stardew Tweaks $VERSION" --notes-file "$RUNNER_TEMP/release-notes.md" --verify-tag
+        run: gh release create "$GITHUB_REF_NAME" --title "Tea and Tackle $VERSION" --notes-file "$RUNNER_TEMP/release-notes.md" --verify-tag

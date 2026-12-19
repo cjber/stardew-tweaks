@@ -54,9 +54,9 @@ Every player needs the mod in multiplayer. Fishing settings are stored per playe
 
 Use Generic Mod Config Menu in game, or edit `Mods/StardewTweaks/config.json` with the game closed. Settings are grouped into a `TeaGrowth` section, a `Fishing` section and the `LedgerKey` setting, and each section has an `Enabled` switch.
 
-![The top of the Stardew Tweaks settings page in Generic Mod Config Menu, showing tea bush growth and the start of the fishing settings](https://raw.githubusercontent.com/cjber/stardew-tweaks/main/docs/screenshots/gmcm-settings.png)
+![The top of the Tea and Tackle settings page in Generic Mod Config Menu, showing tea bush growth and the start of the fishing settings](https://raw.githubusercontent.com/cjber/stardew-tweaks/main/docs/screenshots/gmcm-settings.png)
 
-*The top of the Stardew Tweaks settings page in Generic Mod Config Menu: tea bush growth, bite time and difficulty.*
+*The top of the Tea and Tackle settings page in Generic Mod Config Menu: tea bush growth, bite time and difficulty.*
 
 ### TeaGrowth
 

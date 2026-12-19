@@ -74,9 +74,9 @@ Press `L` to open the ledger, or run `tweaks_ledger` in the SMAPI console. The F
 
 Use Generic Mod Config Menu in game, or edit `Mods/StardewTweaks/config.json` with the game closed. Settings are stored in one file with a `TeaGrowth` section, a `Fishing` section and the `LedgerKey` setting, and each section has an `Enabled` switch. Changes saved in the config menu apply without closing the game. The mod also reads `config.json` when a save loads.
 
-![The top of the Stardew Tweaks settings page in Generic Mod Config Menu, showing tea bush growth and the start of the fishing settings](docs/screenshots/gmcm-settings.png)
+![The top of the Tea and Tackle settings page in Generic Mod Config Menu, showing tea bush growth and the start of the fishing settings](docs/screenshots/gmcm-settings.png)
 
-*The top of the Stardew Tweaks settings page in Generic Mod Config Menu: tea bush growth, bite time and difficulty.*
+*The top of the Tea and Tackle settings page in Generic Mod Config Menu: tea bush growth, bite time and difficulty.*
 
 ### TeaGrowth
 

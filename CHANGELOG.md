@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- Renamed the mod from Stardew Tweaks to Tea and Tackle. The mod ID, folder, config file and console commands are unchanged, so existing worlds and configs keep working.
+
 ## [1.0.1] - 2026-12-18
 
 ### Changed

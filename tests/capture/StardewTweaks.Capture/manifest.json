@@ -1,8 +1,8 @@
 {
-  "Name": "Stardew Tweaks Capture",
+  "Name": "Tea and Tackle Capture",
   "Author": "cjber",
   "Version": "1.0.0",
-  "Description": "Test-only harness for Stardew Tweaks captures and smoke checks.",
+  "Description": "Test-only harness for Tea and Tackle captures and smoke checks.",
   "UniqueID": "cjber.StardewTweaks.Capture",
   "EntryDll": "StardewTweaksCapture.dll",
   "MinimumApiVersion": "4.5.2",
