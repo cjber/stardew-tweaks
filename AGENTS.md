@@ -1,6 +1,6 @@
 # AGENTS.md
 
-SMAPI mod for Stardew Valley 1.6.15 (SMAPI 4.5.2, C# .NET 6) that bundles faster tea and age-based bush growth with harder fishing, each switchable in one config.
+Tea and Tackle: a SMAPI mod for Stardew Valley 1.6.15 (SMAPI 4.5.2, C# .NET 6) that bundles faster tea and age-based bush growth with harder fishing, each switchable in one config.
 
 ## Commands
 

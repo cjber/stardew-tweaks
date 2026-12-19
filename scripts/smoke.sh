@@ -57,7 +57,7 @@ for _ in $(seq 1 180); do
   sleep 1
 done
 
-if grep -E '^\[[0-9:]+ (ERROR|FATAL) +Stardew Tweaks' "$data/StardewValley/ErrorLogs/SMAPI-latest.txt"; then
+if grep -E '^\[[0-9:]+ (ERROR|FATAL) +Tea and Tackle' "$data/StardewValley/ErrorLogs/SMAPI-latest.txt"; then
   echo "smoke: SMAPI reported an error" >&2
   exit 1
 fi

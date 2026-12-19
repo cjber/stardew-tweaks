@@ -1,5 +1,5 @@
 {
-  "name": "Stardew Tweaks",
+  "name": "Tea and Tackle",
   "summary": "Faster tea bush growth, harder fishing and a ledger of every fish's difficulty and every tea bush, each with its own switch.",
   "categories": [
     "Gameplay",
@@ -27,7 +27,7 @@
     {
       "file": "docs/screenshots/gmcm-settings.png",
       "title": "Tea and fishing settings",
-      "description": "The top of the Stardew Tweaks page in Generic Mod Config Menu."
+      "description": "The top of the Tea and Tackle page in Generic Mod Config Menu."
     },
     {
       "file": "docs/screenshots/gmcm-fishing.png",
