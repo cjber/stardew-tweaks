@@ -1,17 +1,17 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "ac1e11cbb318f95167f051b4011f5b6b11eaa3f4d04cfd0972b906a4be544afd",
+  "input_digest": "1aa327c08309f8ebf16f2dafa769d9362ff40a80d8271d164fbfe3316a12d045",
   "digest_scheme": 3,
-  "source_commit": "e684b88ea04edbd3a30c66720ff827efa7b11dad",
+  "source_commit": "821dce4bf0cfe60807a146da3a9a2bd99c02fad9",
   "capture": {
     "script": "scripts/capture.sh",
     "where": "local",
-    "finished_at": "2026-12-18T23:37:08Z"
+    "finished_at": "2026-12-19T07:28:55Z"
   },
   "review": {
     "reviewer": "model:claude-opus-5-5",
-    "reviewed_at": "2026-12-18T23:37:59Z",
+    "reviewed_at": "2026-12-19T07:32:31Z",
     "coverage": {
       "verdict": "pass",
       "note": "Gallery shows the lead tea garden, harder fishing, catch summary, both ledger pages and both settings pages; every feature the README lists is covered once."
@@ -21,7 +21,7 @@
     {
       "path": "docs/screenshots/catch-summary.png",
       "kind": "capture",
-      "sha256": "48cb176090db41ee86108a62e2d0de7a69129eda7a372c32772d072db68288a6",
+      "sha256": "7deb58b2d511b975a4afbcd1b6ca6360907a80aabc01422b501b668e27a0e1e2",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -32,12 +32,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Octopus held up at the Beach with the catch summary reading difficulty 137, needs fishing level 6; readable."
+      "note": "Octopus held up at the Beach, catch summary reads difficulty 137, needs fishing level 6; readable, nothing covered."
     },
     {
       "path": "docs/screenshots/gmcm-fishing.png",
       "kind": "capture",
-      "sha256": "91e31aed76f85f7b809be8bbbb35d3dd9488a2e8bd2d8f28bb626c88d473e5f2",
+      "sha256": "3167847aa25afa0a17141ffd082af12fbb15ff0d21e0f2d24791c9eff4b1a37e",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -48,12 +48,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Lower fishing settings page, now ending with the Ledger section and its key; text inside the panel."
+      "note": "Lower settings page titled Tea and Tackle: skill-free difficulty, excluded fish, catch summary, ledger key; all text readable."
     },
     {
       "path": "docs/screenshots/gmcm-settings.png",
       "kind": "capture",
-      "sha256": "7f5c99c55d35ff810728babe709e05f07d5639acf540fc7babc6b749324f5992",
+      "sha256": "952baf4e4019898d6f2efdcf9a7285cf78ec150301475a1192c5e50aa2e1c08e",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -64,12 +64,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Top of the settings page: tea bush growth, fishing switch, bite time and difficulty."
+      "note": "Top settings page now titled Tea and Tackle: tea growth, bite time and difficulty; aligned, readable."
     },
     {
       "path": "docs/screenshots/harder-fishing.png",
       "kind": "capture",
-      "sha256": "9c3b3f2480f11041bcf5f7a69a085814a7d9aecef62b40aa75056aa57602964d",
+      "sha256": "abe0ea078b5cdf96160a4615bd27695fdd947e8c1c9cdf7f245d333c62f852ff",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -80,12 +80,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Octopus on the line in the minigame at the Beach; bar, fish and farmer all in frame."
+      "note": "Fishing minigame at the Beach with the bar and fish in frame, no overlay."
     },
     {
       "path": "docs/screenshots/ledger-fish.png",
       "kind": "capture",
-      "sha256": "58a40e5fdb8e7b4b5407a9dfd702b3ccdbc0781008e4d7d0732b2983425e41e3",
+      "sha256": "d55c12331a1b59b00dd75a468c11a4841b9801586d98342a16718129d9bbc309",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -96,12 +96,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Ledger fish page at 1040 wide: columns sized from the menu width, long name ends in an ellipsis, all text inside its panel."
+      "note": "Fish ledger with difficulty and level columns, red for levels too high; columns fit, text readable."
     },
     {
       "path": "docs/screenshots/ledger-tea.png",
       "kind": "capture",
-      "sha256": "e0b322408e11a667f0788f6730fe3abf6d50c41eb55e96421881c79d69ea4d06",
+      "sha256": "7794c5a340c36dc815fd642b8f0ca5df8c14f0726a18a7509e07af4ba8c65bd7",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -112,12 +112,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Ledger tea page: place, tile and status in their columns, ready bushes in green."
+      "note": "Tea bush ledger with location, tile and status; rows aligned, readable."
     },
     {
       "path": "docs/screenshots/tea-bush-growth.png",
       "kind": "capture",
-      "sha256": "b8993bce6a3925911958636868ed31beb8f39579f21baccf6361c7a242ffdea5",
+      "sha256": "61d58141fc910d06b8a74c85902d775bef0a8e7147040026a77ad018f25bd694",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -128,7 +128,7 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Lead: two rows of tea bushes at golden hour on a cobbled path, from a sapling to bushes in leaf, with a potted bush, fence and scarecrow; no helper tiles, nothing cut off that the shot is about. Picked over a wider second angle that hid the farmer."
+      "note": "Tea garden at golden hour in rows of growing bushes with a potted bush at the end; focal point clear."
     },
     {
       "path": "media/icon-400.png",
@@ -137,7 +137,7 @@
       "checks": {
         "LOOK-10": "pass"
       },
-      "note": "Single tea bush in Stardew pixel style on a plain dark ground, readable at 64 px, no text."
+      "note": "Unchanged pixel icon, no text, readable at 64 px."
     }
   ]
 }
