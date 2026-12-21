@@ -73,6 +73,7 @@ fi
 rm -rf "$MODS" "$DATA" "$SHOTS"
 mkdir -p "$MODS/StardewTweaks" "$MODS/StardewTweaksCapture" "$MODS/GenericModConfigMenu" \
   "$DATA/StardewValley" "$SHOTS"
+# Use borderless mode so the game renders at the Xvfb window size instead of the 1280x720 default.
 printf '<StartupPreferences><windowMode>1</windowMode></StartupPreferences>\n' \
   > "$DATA/StardewValley/startup_preferences"
 cp StardewTweaks/bin/Release/net6.0/StardewTweaks.dll StardewTweaks/manifest.json "$MODS/StardewTweaks/"
@@ -113,7 +114,9 @@ exec 3>"$FIFO"
 win=""
 for _ in $(seq 1 60); do
   candidate=$(xdotool search --onlyvisible --name 'Stardew Valley' 2>/dev/null | head -1 || true)
-  if [ -n "$candidate" ]; then
+  if [ -n "$candidate" ] \
+    && xdotool windowmove "$candidate" 0 0 2>/dev/null \
+    && xdotool windowsize "$candidate" 1600 900 2>/dev/null; then
     win="$candidate"
     break
   fi

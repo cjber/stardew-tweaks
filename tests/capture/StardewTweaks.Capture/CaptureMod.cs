@@ -757,9 +757,16 @@ public sealed class CaptureMod : Mod
     {
         try
         {
-            var display = Game1.graphics.GraphicsDevice.PresentationParameters;
-            if (display.BackBufferWidth != 1600 || display.BackBufferHeight != 900)
-                throw new InvalidOperationException($"back buffer is {display.BackBufferWidth}x{display.BackBufferHeight}, expected 1600x900");
+            if (Environment.GetEnvironmentVariable("ST_CAPTURE_XVFB") == "1")
+            {
+                var display = Game1.graphics.GraphicsDevice.PresentationParameters;
+                if (display.BackBufferWidth != 1600 || display.BackBufferHeight != 900)
+                    throw new InvalidOperationException($"back buffer is {display.BackBufferWidth}x{display.BackBufferHeight}, expected 1600x900");
+                Rectangle bounds = Game1.game1.Window.ClientBounds;
+                if (bounds != new Rectangle(0, 0, 1600, 900))
+                    throw new InvalidOperationException($"game window does not fill the capture display: {bounds}");
+            }
+
             string dir = !string.IsNullOrEmpty(this.outputDir) ? this.outputDir : Path.Combine(Environment.CurrentDirectory, "docs", "screenshots");
             Directory.CreateDirectory(dir);
             string path = Path.Combine(dir, name + ".png");
