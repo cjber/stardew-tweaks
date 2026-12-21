@@ -10,3 +10,10 @@ The mod is original code. It depends on:
 | [Generic Mod Config Menu](https://www.nexusmods.com/stardewvalley/mods/5098) | Optional in-game config menu integration (API interface) | optional | [MIT](https://github.com/spacechase0/StardewValleyMods) |
 
 The icon is hand-placed pixel art drawn by `scripts/build-icon.py`. Screenshots show Stardew Valley game art. No game files are redistributed.
+
+## Player requests
+
+Built from the following peon.gg player requests:
+
+- [Increase fishing difficulty](https://peon.gg/requests/166) (peon.gg #166)
+- [Accelerate tea and bush plant growth](https://peon.gg/requests/173) (peon.gg #173)
