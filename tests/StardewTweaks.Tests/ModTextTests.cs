@@ -48,9 +48,10 @@ public class ModTextTests
 
     [Theory]
     [InlineData(4.0, "Growth speed 4x: tea bushes mature in 5 day(s) instead of 20.")]
-    [InlineData(1.0, "Growth speed 1x: tea bushes mature in 20 day(s) instead of 20.")]
+    [InlineData(1.0, "Growth speed 1x: tea bushes mature in 20 days.")]
+    [InlineData(1.05, "Growth speed 1.05x: tea bushes mature in 20 days.")]
     [InlineData(2.5, "Growth speed 2.5x: tea bushes mature in 8 day(s) instead of 20.")]
-    [InlineData(0.0, "Growth speed 1x: tea bushes mature in 20 day(s) instead of 20.")]
+    [InlineData(0.0, "Growth speed 1x: tea bushes mature in 20 days.")]
     public void Status_message_reports_speed_and_days_to_maturity(double speed, string expected)
     {
         Assert.Equal(expected, ModText.Status(Translate, speed));

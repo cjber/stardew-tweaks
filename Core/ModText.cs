@@ -43,6 +43,7 @@ public static class ModText
 
     // Messages and console command text.
     public const string StatusDescriptionKey = "command.status.description";
+    public const string UnchangedStatusKey = "command.status.unchanged";
     public const string StatusKey = "command.status.message";
     public const string ReloadDescriptionKey = "command.reload.description";
     public const string ReloadMessageKey = "command.reload.message";
@@ -128,6 +129,7 @@ public static class ModText
         ShowCatchNameKey,
         ShowCatchTooltipKey,
         StatusDescriptionKey,
+        UnchangedStatusKey,
         StatusKey,
         ReloadDescriptionKey,
         ReloadMessageKey,
@@ -178,10 +180,11 @@ public static class ModText
     /// <summary>Status line for the active growth speed.</summary>
     public static string Status(Func<string, string> translate, double speed)
     {
+        int days = GrowthMath.DaysToMature(speed);
         return Format(
-            translate(StatusKey),
+            translate(days == GrowthMath.VanillaTeaBushDays ? UnchangedStatusKey : StatusKey),
             ("speed", GrowthMath.FormatSpeed(speed)),
-            ("days", DaysText(speed)),
+            ("days", days.ToString(CultureInfo.InvariantCulture)),
             ("vanillaDays", GrowthMath.VanillaTeaBushDays.ToString(CultureInfo.InvariantCulture))
         );
     }
