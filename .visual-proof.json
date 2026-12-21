@@ -1,17 +1,17 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "f9f5db906c70a42247ca7925d33aae58497c84be233440b1499627a35920de80",
+  "input_digest": "96465032aa6d58629768550c30f2108b9173f9dcb602b2734c75664c9f7242c3",
   "digest_scheme": 3,
-  "source_commit": "d58184367354f7e1912bf2be502e68d87a07b352",
+  "source_commit": "d5c332a29f6c9bc3a0f4d2682571878fece23c83",
   "capture": {
     "script": "scripts/capture.sh",
     "where": "local",
-    "finished_at": "2026-12-21T18:18:29Z"
+    "finished_at": "2026-12-21T18:28:32Z"
   },
   "review": {
     "reviewer": "model:gpt-6",
-    "reviewed_at": "2026-12-21T18:18:41Z",
+    "reviewed_at": "2026-12-21T18:28:48Z",
     "coverage": {
       "verdict": "pass",
       "note": "The gallery shows growth in soil and pots, fishing, catch feedback, both ledger tabs and settings."
@@ -21,7 +21,7 @@
     {
       "path": "docs/screenshots/catch-summary.png",
       "kind": "capture",
-      "sha256": "9ee4338a344d8ea80fcecd96e49a34a7d686a4b9d8aa0a776a66f8bf855d0d41",
+      "sha256": "ac381929de644b9e71ec1d1af98549e7363dd383b30bb96787f8f5412a3ae93e",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -37,7 +37,7 @@
     {
       "path": "docs/screenshots/gmcm-fishing.png",
       "kind": "capture",
-      "sha256": "9dc53974ce4c494c3f48b60a18f4ec46feed3d7d98083f1d66d19c3541509471",
+      "sha256": "b413c5e8e0604f8d8b435caba85d9abb4d569f663f2c04cacd14f4a432e03ef5",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -48,12 +48,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The fishing limits and feedback controls are legible"
+      "note": "Fishing limits, exclusions, feedback and all four menu actions fit inside the 1600x900 frame."
     },
     {
       "path": "docs/screenshots/gmcm-settings.png",
       "kind": "capture",
-      "sha256": "dbfe325f53d3c2cfd131b795bb568680aa876e1407a1bf161594505b2b3fef7e",
+      "sha256": "262809a787778b5590187131007eac6b06f8048156b59732a119f71df0e86c79",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -64,12 +64,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The settings fit the panel and the sliders are legible"
+      "note": "Tea, fishing and difficulty settings have readable labels, sliders and values with space between columns."
     },
     {
       "path": "docs/screenshots/harder-fishing.png",
       "kind": "capture",
-      "sha256": "820c28df97c3a48110aec2d28a6cbaefa8a3e4d3025c86626b1dd56a7b417a29",
+      "sha256": "303a83e8b1c34aca297809466cb0b84a1adb78124cd575d4545622f0b0dd0393",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -85,7 +85,7 @@
     {
       "path": "docs/screenshots/ledger-fish.png",
       "kind": "capture",
-      "sha256": "d5d1a0ba54cf3798cf0ca5adac39047df854e95b601bada80f14a9571baa0ea5",
+      "sha256": "37889bc5608ab6bf1c58c5ac84741bbe3e44f1a5aad5264964ba251b660d551c",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -101,7 +101,7 @@
     {
       "path": "docs/screenshots/ledger-tea.png",
       "kind": "capture",
-      "sha256": "9bed0e8c2ba273bb1070d62a2ab77e220fac5ab703a8e55ecba683b7f8c92ba9",
+      "sha256": "01548d8a7d21a27a1353d1ac80f7178be0834798842147b3ab546e39ff0f1ae1",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -117,7 +117,7 @@
     {
       "path": "docs/screenshots/tea-bush-growth.png",
       "kind": "capture",
-      "sha256": "9cdf5eeee13ca52aab9d41571e3ef5cdc69334b01fe9503d3b3d0eb0e5a5c748",
+      "sha256": "7f4e9a2ef5b296d8b513a6bada40b5e31d473b2869d95bb0b8ebc9e14135da30",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
