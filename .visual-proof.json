@@ -1,17 +1,17 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "7a6aebf48174140ccb673ed8a4c0633414c6534a553bb8b947a46734a9a6d550",
+  "input_digest": "f9f5db906c70a42247ca7925d33aae58497c84be233440b1499627a35920de80",
   "digest_scheme": 3,
-  "source_commit": "2dc553faa3920127cc03dfe3ae17fb25ba33be81",
+  "source_commit": "d58184367354f7e1912bf2be502e68d87a07b352",
   "capture": {
     "script": "scripts/capture.sh",
     "where": "local",
-    "finished_at": "2026-12-21T15:09:54Z"
+    "finished_at": "2026-12-21T18:18:29Z"
   },
   "review": {
     "reviewer": "model:gpt-6",
-    "reviewed_at": "2026-12-21T15:10:46Z",
+    "reviewed_at": "2026-12-21T18:18:41Z",
     "coverage": {
       "verdict": "pass",
       "note": "The gallery shows growth in soil and pots, fishing, catch feedback, both ledger tabs and settings."
@@ -21,7 +21,7 @@
     {
       "path": "docs/screenshots/catch-summary.png",
       "kind": "capture",
-      "sha256": "405dc9be09ad067b40c797bba7ef09d82c3bad4b1ac3621dbca7d31fe09f6063",
+      "sha256": "9ee4338a344d8ea80fcecd96e49a34a7d686a4b9d8aa0a776a66f8bf855d0d41",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -37,7 +37,7 @@
     {
       "path": "docs/screenshots/gmcm-fishing.png",
       "kind": "capture",
-      "sha256": "f5d503651b1c8ed3f4328805b23b5a846b10611eff8aa53c0d51a8337cb767f0",
+      "sha256": "9dc53974ce4c494c3f48b60a18f4ec46feed3d7d98083f1d66d19c3541509471",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -53,7 +53,7 @@
     {
       "path": "docs/screenshots/gmcm-settings.png",
       "kind": "capture",
-      "sha256": "be6b860226a5b8bc5d29f2407fcbd0f7642d4be8057b6a2ac1de09544545e280",
+      "sha256": "dbfe325f53d3c2cfd131b795bb568680aa876e1407a1bf161594505b2b3fef7e",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -69,7 +69,7 @@
     {
       "path": "docs/screenshots/harder-fishing.png",
       "kind": "capture",
-      "sha256": "be28e54ca43fa30efb4b1b46e6a365794bad8a6f2d87685632c425b0b1bf222a",
+      "sha256": "820c28df97c3a48110aec2d28a6cbaefa8a3e4d3025c86626b1dd56a7b417a29",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -85,7 +85,7 @@
     {
       "path": "docs/screenshots/ledger-fish.png",
       "kind": "capture",
-      "sha256": "a72f01716b8799a6f940f7d64e1a765bc80870bd7b2a6d23f4a1e317aa4a2f0c",
+      "sha256": "d5d1a0ba54cf3798cf0ca5adac39047df854e95b601bada80f14a9571baa0ea5",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -101,7 +101,7 @@
     {
       "path": "docs/screenshots/ledger-tea.png",
       "kind": "capture",
-      "sha256": "90de3cb80b5793b6fb8ec2bbf30adbcfbd7e0149fa7883bb3bc6b2a39eb764c9",
+      "sha256": "9bed0e8c2ba273bb1070d62a2ab77e220fac5ab703a8e55ecba683b7f8c92ba9",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -112,12 +112,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The bush rows show locations and days to maturity"
+      "note": "Twelve plantings, four ready to pick, with tile coordinates and days to maturity visible."
     },
     {
       "path": "docs/screenshots/tea-bush-growth.png",
       "kind": "capture",
-      "sha256": "684e75bcbf3401c0015c76d66a34a362005e73f377cde9ca1a4e001646e797f2",
+      "sha256": "9cdf5eeee13ca52aab9d41571e3ef5cdc69334b01fe9503d3b3d0eb0e5a5c748",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -128,7 +128,7 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The two planted rows and pot show the growth stages"
+      "note": "The farmer faces two rows showing increasing growth stages. The potted bush is visible to the right."
     },
     {
       "path": "media/icon-400.png",
