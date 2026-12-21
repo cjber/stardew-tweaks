@@ -757,6 +757,9 @@ public sealed class CaptureMod : Mod
     {
         try
         {
+            var display = Game1.graphics.GraphicsDevice.PresentationParameters;
+            if (display.BackBufferWidth != 1600 || display.BackBufferHeight != 900)
+                throw new InvalidOperationException($"back buffer is {display.BackBufferWidth}x{display.BackBufferHeight}, expected 1600x900");
             string dir = !string.IsNullOrEmpty(this.outputDir) ? this.outputDir : Path.Combine(Environment.CurrentDirectory, "docs", "screenshots");
             Directory.CreateDirectory(dir);
             string path = Path.Combine(dir, name + ".png");
