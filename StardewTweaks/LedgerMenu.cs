@@ -85,9 +85,17 @@ public sealed class LedgerMenu : IClickableMenu
         Utility.ForEachLocation(location =>
         {
             bool canBloom = Ledger.CanBloom(location.GetSeason() == Season.Winter, location.IsGreenhouse || !location.IsOutdoors);
-            foreach ((Bush? bush, Vector2 bushTile) in location.largeTerrainFeatures.OfType<Bush>().Select(b => (Bush: b, Tile: b.Tile)).Concat(location.objects.Values.OfType<IndoorPot>().Select(pot => (Bush: pot.bush.Value, Tile: pot.TileLocation))))
+            var seen = new HashSet<Vector2>();
+            var bushes = location.terrainFeatures.Pairs
+                .Where(pair => pair.Value is Bush)
+                .Select(pair => (Bush: (Bush)pair.Value, Tile: pair.Key))
+                .Concat(location.largeTerrainFeatures.OfType<Bush>().Select(bush => (Bush: bush, Tile: bush.Tile)))
+                .Concat(location.objects.Values.OfType<IndoorPot>().Select(pot => (Bush: pot.bush.Value, Tile: pot.TileLocation)));
+            foreach ((Bush? bush, Vector2 bushTile) in bushes)
             {
                 if (bush is null || bush.size.Value != Bush.greenTeaBush)
+                    continue;
+                if (!seen.Add(bushTile))
                     continue;
                 int age = (int)(Game1.stats.DaysPlayed - (uint)bush.datePlanted.Value);
                 TeaStage stage = Ledger.ClassifyTea(age, speed, bush.readyForHarvest(), canBloom);
