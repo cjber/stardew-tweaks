@@ -20,7 +20,7 @@
   "config.max-difficulty.name": "Maximum difficulty",
   "config.max-difficulty.tooltip": "Highest scaled difficulty a fish can reach.",
   "config.section.skill": "Fishing level",
-  "config.raise-skill.name": "Raise fishing level requirements",
+  "config.raise-skill.name": "Raise level requirements",
   "config.raise-skill.tooltip": "Whether harder fish need a higher fishing level before they can bite.",
   "config.skill-free.name": "Skill-free difficulty",
   "config.skill-free.tooltip": "Fish at or below this vanilla difficulty keep their vanilla level requirement.",

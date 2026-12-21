@@ -33,6 +33,7 @@ cp tests/capture/StardewTweaks.Capture/bin/Release/net6.0/StardewTweaksCapture.d
 
 mkfifo "$fifo"
 setsid xvfb-run -n $((300 + RANDOM % 600)) -a -s "-screen 0 1600x900x24" env \
+  HOME="$data" \
   XDG_CONFIG_HOME="$data" \
   ST_SMOKE=1 \
   SDL_AUDIODRIVER=dummy \

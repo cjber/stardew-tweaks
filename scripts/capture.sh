@@ -7,6 +7,7 @@ if [ -z "${ST_CAPTURE_XVFB:-}" ]; then
   # Run the whole capture under its own Xvfb, and forward INT and TERM so nothing outlives this script.
   setsid xvfb-run -n $((300 + RANDOM % 600)) -a -s "-screen 0 1600x900x24" env ST_CAPTURE_XVFB=1 "$0" "$@" &
   child=$!
+  # shellcheck disable=SC2329 # stop is invoked only by the traps below.
   stop() {
     trap - EXIT INT TERM
     kill -TERM -- "-$child" 2>/dev/null || true
@@ -40,7 +41,7 @@ GMCM="$CACHE/gmcm/GenericModConfigMenu"
 SHOTS="$CACHE/capture-shots"
 LOG="$CACHE/capture.log"
 FIFO="$CACHE/capture-stdin"
-SHOT_NAMES="tea-bush-growth harder-fishing catch-summary gmcm-settings gmcm-fishing ledger-fish ledger-tea"
+SHOT_NAMES=(tea-bush-growth harder-fishing catch-summary gmcm-settings gmcm-fishing ledger-fish ledger-tea)
 
 mkdir -p "$CACHE"
 
@@ -72,6 +73,9 @@ fi
 rm -rf "$MODS" "$DATA" "$SHOTS"
 mkdir -p "$MODS/StardewTweaks" "$MODS/StardewTweaksCapture" "$MODS/GenericModConfigMenu" \
   "$DATA/StardewValley" "$SHOTS"
+# Use borderless mode so the game renders at the Xvfb window size instead of the 1280x720 default.
+printf '<StartupPreferences><windowMode>1</windowMode></StartupPreferences>\n' \
+  > "$DATA/StardewValley/startup_preferences"
 cp StardewTweaks/bin/Release/net6.0/StardewTweaks.dll StardewTweaks/manifest.json "$MODS/StardewTweaks/"
 cp -a StardewTweaks/i18n "$MODS/StardewTweaks/"
 # A realistic exclusion list, so the config page shows the Excluded fish box filled in.
@@ -83,6 +87,7 @@ cp -a "$GMCM/." "$MODS/GenericModConfigMenu/"
 rm -f "$LOG" "$FIFO"
 mkfifo "$FIFO"
 
+export HOME="$DATA"
 export XDG_CONFIG_HOME="$DATA"
 export ST_CAPTURE_OUT="$SHOTS"
 export SDL_AUDIODRIVER=dummy
@@ -148,14 +153,14 @@ if ! grep -q "capture complete" "$LOG"; then
   tail -80 "$LOG" >&2
   exit 1
 fi
-for shot in $SHOT_NAMES; do
+for shot in "${SHOT_NAMES[@]}"; do
   if [ ! -f "$SHOTS/$shot.png" ]; then
     echo "capture: missing $shot.png" >&2
     exit 1
   fi
 done
 
-python3 - "$SHOTS" $SHOT_NAMES <<'PY'
+python3 - "$SHOTS" "${SHOT_NAMES[@]}" <<'PY'
 import sys
 from pathlib import Path
 from PIL import Image, ImageStat
@@ -174,7 +179,7 @@ for name in sys.argv[2:]:
 PY
 
 mkdir -p docs/screenshots
-for shot in $SHOT_NAMES; do
+for shot in "${SHOT_NAMES[@]}"; do
   cp "$SHOTS/$shot.png" docs/screenshots/
 done
 echo "Captured docs/screenshots"
