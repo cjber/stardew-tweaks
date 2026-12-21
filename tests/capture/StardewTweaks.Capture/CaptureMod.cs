@@ -433,9 +433,9 @@ public sealed class CaptureMod : Mod
                 location.terrainFeatures.Remove(tile);
                 location.largeTerrainFeatures.RemoveWhere(f => f.Tile == tile);
                 // Tilled, watered soil between bushes; a patchy lawn behind the bed and beyond the fence; the path row stays clear.
-                bool bush = dy is 0 or 2 && dx is >= 2 and <= 9;
+                bool betweenBushes = dy is 0 or 2 && dx is 3 or 5 or 7 or 9;
                 bool lawn = dy < -2 || dy > 3 || dx < -1 && dy != 1;
-                if (bush)
+                if (betweenBushes)
                     location.terrainFeatures.Add(tile, new StardewValley.TerrainFeatures.HoeDirt(1));
                 else if (lawn && (dx + dy) % 3 == 0)
                     location.terrainFeatures.Add(tile, new StardewValley.TerrainFeatures.Grass(StardewValley.TerrainFeatures.Grass.springGrass, 2));
@@ -460,7 +460,7 @@ public sealed class CaptureMod : Mod
                 var bush = new Bush(tile, Bush.greenTeaBush, location, daysPlayed - ages[r][c]);
                 if (ages[r][c] >= 5)
                     bush.tileSheetOffset.Value = 1;
-                location.terrainFeatures[tile] = bush;
+                location.terrainFeatures.Add(tile, bush);
                 this.Monitor.Log($"staged tea bush at {tile.X},{tile.Y} age={ages[r][c]}", LogLevel.Info);
             }
         }
