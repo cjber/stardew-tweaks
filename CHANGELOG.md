@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-21
+
 ### Fixed
 
 - The tea growth command now shows the normal 20-day growing time just once when the setting leaves it unchanged.
