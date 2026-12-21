@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- The tea growth command now shows the normal 20-day growing time just once when the setting leaves it unchanged.
+
 ### Changed
 
 - Renamed the mod from Stardew Tweaks to Tea and Tackle. The mod ID, folder, config file and console commands are unchanged, so existing worlds and configs keep working.

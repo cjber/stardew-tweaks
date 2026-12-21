@@ -35,6 +35,7 @@
   "catch-summary.difficulty": "{{name}}: difficulty {{difficulty}}",
   "catch-summary.difficulty-with-level": "{{name}}: difficulty {{difficulty}}, needs fishing level {{level}}",
   "command.status.description": "Show the current tea and bush growth speed and days to maturity.",
+  "command.status.unchanged": "Growth speed {{speed}}x: tea bushes mature in {{days}} days.",
   "command.status.message": "Growth speed {{speed}}x: tea bushes mature in {{days}} day(s) instead of {{vanillaDays}}.",
   "command.reload.description": "Reload config.json and apply the tea growth and fishing settings.",
   "command.reload.message": "Reloaded growth speed {{speed}}x from config. Tea bushes mature in {{days}} day(s).",
