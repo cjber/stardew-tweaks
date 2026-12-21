@@ -323,6 +323,9 @@ public sealed class CaptureMod : Mod
                 this.Next(1.5);
                 break;
             case 13:
+                // Eight in soil, one in a pot and three in the forest.
+                if (Member(Game1.activeClickableMenu, "tea") is not System.Collections.ICollection { Count: 12 })
+                    throw new InvalidOperationException("Expected 12 tea bushes in the ledger.");
                 this.TakeScreenshot("ledger-tea");
                 this.Monitor.Log("capture complete", LogLevel.Info);
                 this.Next(2);
@@ -429,7 +432,7 @@ public sealed class CaptureMod : Mod
                 location.objects.Remove(tile);
                 location.terrainFeatures.Remove(tile);
                 location.largeTerrainFeatures.RemoveWhere(f => f.Tile == tile);
-                // Tilled, watered soil under every bush; a patchy lawn behind the bed and beyond the fence; the path row stays clear.
+                // Tilled, watered soil between bushes; a patchy lawn behind the bed and beyond the fence; the path row stays clear.
                 bool bush = dy is 0 or 2 && dx is >= 2 and <= 9;
                 bool lawn = dy < -2 || dy > 3 || dx < -1 && dy != 1;
                 if (bush)
@@ -457,7 +460,7 @@ public sealed class CaptureMod : Mod
                 var bush = new Bush(tile, Bush.greenTeaBush, location, daysPlayed - ages[r][c]);
                 if (ages[r][c] >= 5)
                     bush.tileSheetOffset.Value = 1;
-                location.largeTerrainFeatures.Add(bush);
+                location.terrainFeatures[tile] = bush;
                 this.Monitor.Log($"staged tea bush at {tile.X},{tile.Y} age={ages[r][c]}", LogLevel.Info);
             }
         }
@@ -656,7 +659,7 @@ public sealed class CaptureMod : Mod
             var bush = new Bush(new Vector2(x, 90), Bush.greenTeaBush, forest, daysPlayed - age);
             forest.largeTerrainFeatures.Add(bush);
         }
-        foreach (Bush bush in Game1.getFarm().largeTerrainFeatures.OfType<Bush>().Where(bush => bush.size.Value == Bush.greenTeaBush && daysPlayed - bush.datePlanted.Value == 5))
+        foreach (Bush bush in Game1.getFarm().terrainFeatures.Values.OfType<Bush>().Where(bush => bush.size.Value == Bush.greenTeaBush && daysPlayed - bush.datePlanted.Value == 5))
             bush.tileSheetOffset.Value = 1;
     }
 
