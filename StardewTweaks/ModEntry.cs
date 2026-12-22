@@ -548,10 +548,7 @@ public sealed class ModEntry : Mod
         {
             if (!Config.Fishing.Enabled || !Config.Fishing.ShowCatchSummary || fromFishPond || fishId is null || Game1.player.CurrentTool != __instance)
                 return;
-            if (!fishId.StartsWith("(O)", StringComparison.Ordinal))
-                return;
-
-            string fishKey = fishId[3..];
+            string fishKey = FishingRules.FishKey(fishId);
             Dictionary<string, string> fishData = ModHelper.GameContent.Load<Dictionary<string, string>>("Data/Fish");
             if (!fishData.TryGetValue(fishKey, out string? raw) || !FishingRules.TryReadFish(raw, out FishEntry fish))
                 return;

@@ -1,27 +1,27 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "96465032aa6d58629768550c30f2108b9173f9dcb602b2734c75664c9f7242c3",
+  "input_digest": "7b0c3341b9a261be344401de6f44a7c34f5e9a88a0b5e30acbb798f4d46daacd",
   "digest_scheme": 3,
-  "source_commit": "d5c332a29f6c9bc3a0f4d2682571878fece23c83",
+  "source_commit": "24e3b8fb510920776b50f12aba4c477b2837bf2c",
   "capture": {
     "script": "scripts/capture.sh",
     "where": "local",
-    "finished_at": "2026-12-21T18:28:32Z"
+    "finished_at": "2026-12-22T20:13:19Z"
   },
   "review": {
-    "reviewer": "model:gpt-6",
-    "reviewed_at": "2026-12-21T18:28:48Z",
+    "reviewer": "model:claude-sonnet-5-6",
+    "reviewed_at": "2026-12-22T20:13:27Z",
     "coverage": {
       "verdict": "pass",
-      "note": "The gallery shows growth in soil and pots, fishing, catch feedback, both ledger tabs and settings."
+      "note": "The gallery shows tea growth, fishing, catch feedback, both ledger tabs and settings."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/catch-summary.png",
       "kind": "capture",
-      "sha256": "ac381929de644b9e71ec1d1af98549e7363dd383b30bb96787f8f5412a3ae93e",
+      "sha256": "f8b1d5bbd4885e28bca890a1143bef8ce04ece95149cff39298f03fa891dd195",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -32,12 +32,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The Octopus popup and its level and difficulty are visible"
+      "note": "Octopus popup with the difficulty and level line under it."
     },
     {
       "path": "docs/screenshots/gmcm-fishing.png",
       "kind": "capture",
-      "sha256": "b413c5e8e0604f8d8b435caba85d9abb4d569f663f2c04cacd14f4a432e03ef5",
+      "sha256": "148519fc70b4f55a3ef619e467ab7f6a18af58245fc36af7b8a27f311313825e",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -48,12 +48,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Fishing limits, exclusions, feedback and all four menu actions fit inside the 1600x900 frame."
+      "note": "Fishing limits, exclusions, feedback, ledger key and the menu actions fit in frame."
     },
     {
       "path": "docs/screenshots/gmcm-settings.png",
       "kind": "capture",
-      "sha256": "262809a787778b5590187131007eac6b06f8048156b59732a119f71df0e86c79",
+      "sha256": "db02594c2e557c54d351c15eda44349ade86f1fd2ddb38ab46669ee4dc3d3620",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -64,12 +64,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Tea, fishing and difficulty settings have readable labels, sliders and values with space between columns."
+      "note": "Tea, fishing, bite time and difficulty settings read clearly."
     },
     {
       "path": "docs/screenshots/harder-fishing.png",
       "kind": "capture",
-      "sha256": "303a83e8b1c34aca297809466cb0b84a1adb78124cd575d4545622f0b0dd0393",
+      "sha256": "15e35aaf6510c22047b16fa67c7525acd999c16a43d3788eba60d9bbe11a140d",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -80,12 +80,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The fishing bar is visible beside the dock"
+      "note": "The fishing bar is visible beside the dock."
     },
     {
       "path": "docs/screenshots/ledger-fish.png",
       "kind": "capture",
-      "sha256": "37889bc5608ab6bf1c58c5ac84741bbe3e44f1a5aad5264964ba251b660d551c",
+      "sha256": "e4381cf4705df7c9a80d1fad926d0877a092ae3756649ae5c7eb0d70f3f045e5",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -96,12 +96,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The named fish rows show new difficulties and required levels"
+      "note": "Fish rows show difficulty ranges and level needs; one long name is shortened with an ellipsis."
     },
     {
       "path": "docs/screenshots/ledger-tea.png",
       "kind": "capture",
-      "sha256": "01548d8a7d21a27a1353d1ac80f7178be0834798842147b3ab546e39ff0f1ae1",
+      "sha256": "8141972514884eca3b4ce4d29a09ffc8b5eec6773a59edbda730156f3980c761",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -112,12 +112,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Twelve plantings, four ready to pick, with tile coordinates and days to maturity visible."
+      "note": "Plantings with tiles and days to maturity or ready state."
     },
     {
       "path": "docs/screenshots/tea-bush-growth.png",
       "kind": "capture",
-      "sha256": "7f4e9a2ef5b296d8b513a6bada40b5e31d473b2869d95bb0b8ebc9e14135da30",
+      "sha256": "e3213496458bf48365cf46d9752d0558d2c480e18e14c64448cee4bb1f32d02a",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -128,7 +128,7 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The farmer faces two rows showing increasing growth stages. The potted bush is visible to the right."
+      "note": "Two rows of bushes at increasing growth stages."
     },
     {
       "path": "media/icon-400.png",
@@ -137,7 +137,7 @@
       "checks": {
         "LOOK-10": "pass"
       },
-      "note": "The pixel art silhouette reads clearly at thumbnail size"
+      "note": "The pixel art silhouette reads clearly at thumbnail size."
     }
   ]
 }
