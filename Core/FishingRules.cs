@@ -122,6 +122,10 @@ public static class FishingRules
     public static string FormatFishList(IEnumerable<string>? values) =>
         string.Join(", ", ParseFishList(values));
 
+    /// <summary>The Data/Fish key for a caught item. A fishing minigame catch passes its id without the "(O)" prefix.</summary>
+    public static string FishKey(string fishId) =>
+        fishId.StartsWith("(O)", StringComparison.Ordinal) ? fishId[3..] : fishId;
+
     /// <summary>Read the display name, difficulty and level requirement from a Data/Fish entry.</summary>
     public static bool TryReadFish(string? raw, out FishEntry fish)
     {

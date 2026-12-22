@@ -237,6 +237,14 @@ public class FishingRulesTests
         Assert.Empty(config.ExcludedFish);
     }
 
+    [Theory]
+    [InlineData("145")]
+    [InlineData("(O)145")]
+    public void ReadsTheDataKeyFromEitherFormOfACaughtFish(string fishId)
+    {
+        Assert.Equal("145", FishingRules.FishKey(fishId));
+    }
+
     [Fact]
     public void ReadsCatchDetailsFromAFishEntry()
     {

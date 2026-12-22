@@ -621,7 +621,7 @@ public sealed class CaptureMod : Mod
         this.catchDeadline = DateTime.UtcNow + TimeSpan.FromSeconds(8);
 
         (string key, int difficulty) = this.FindFish();
-        rod.pullFishFromWater("(O)" + key, 20, 0, difficulty, false, false, false, null, false, 1);
+        rod.pullFishFromWater(key, 20, 0, difficulty, false, false, false, null, false, 1);
         this.Monitor.Log($"triggered catch of {FishName} key={key} difficulty={difficulty}", LogLevel.Info);
     }
 
