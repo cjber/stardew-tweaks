@@ -4,8 +4,8 @@ using Xunit;
 
 public class LedgerLayoutTests
 {
-    // The ledger is 1150 wide at most: 1150 minus both margins and the scroll arrows.
-    private const int WidestRow = 1150 - 96 - 56;
+    // The widest ledger minus both margins and the scroll arrows.
+    private const int WidestRow = LedgerLayout.MaxWidth - 96 - 56;
 
     // The smallest window the game allows is 1280x720; at 150% UI scale that is an 853 px wide UI, so a 789 px menu.
     private const int NarrowestRow = (1280 * 2 / 3 - 64) - 96 - 56;
@@ -22,6 +22,11 @@ public class LedgerLayoutTests
     [Theory]
     [MemberData(nameof(RowWidths))]
     public void TeaColumnsFitTheRowWithoutOverlap(int rowWidth) => AssertFits(rowWidth, LedgerLayout.TeaWeights);
+
+    // "Son of Crimsonfish", the longest fish name, needs 326 px.
+    [Fact]
+    public void WidestNameColumnFitsTheLongestFishName() =>
+        Assert.True(LedgerLayout.Split(WidestRow, LedgerLayout.FishWeights)[0].Width >= 326);
 
     [Fact]
     public void ColumnsGrowWithTheRow()
