@@ -4,8 +4,8 @@ using Xunit;
 
 public class LedgerLayoutTests
 {
-    // The ledger is 1040 wide at most: 1040 minus both margins and the scroll arrows.
-    private const int WidestRow = 1040 - 96 - 56;
+    // The ledger is 1150 wide at most: 1150 minus both margins and the scroll arrows.
+    private const int WidestRow = 1150 - 96 - 56;
 
     // The smallest window the game allows is 1280x720; at 150% UI scale that is an 853 px wide UI, so a 789 px menu.
     private const int NarrowestRow = (1280 * 2 / 3 - 64) - 96 - 56;

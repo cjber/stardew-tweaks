@@ -7,6 +7,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Fixed
 
 - The catch summary now appears after a fishing minigame catch.
+- The fish ledger is wide enough to show "Son of Crimsonfish" in full.
 
 ## [1.1.0] - 2026-12-21
 
