@@ -1,17 +1,17 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "7b0c3341b9a261be344401de6f44a7c34f5e9a88a0b5e30acbb798f4d46daacd",
+  "input_digest": "baa98581a32932b4a783cf397cd60580b13b1373b27955708c5eabc28d6c4ac5",
   "digest_scheme": 3,
-  "source_commit": "24e3b8fb510920776b50f12aba4c477b2837bf2c",
+  "source_commit": "e5067e8933313d16882c7ff206eeb37bafe29de7",
   "capture": {
     "script": "scripts/capture.sh",
     "where": "local",
-    "finished_at": "2026-12-22T20:13:19Z"
+    "finished_at": "2026-12-23T00:04:11Z"
   },
   "review": {
     "reviewer": "model:claude-sonnet-5-6",
-    "reviewed_at": "2026-12-22T20:13:27Z",
+    "reviewed_at": "2026-12-23T00:04:22Z",
     "coverage": {
       "verdict": "pass",
       "note": "The gallery shows tea growth, fishing, catch feedback, both ledger tabs and settings."
@@ -21,7 +21,7 @@
     {
       "path": "docs/screenshots/catch-summary.png",
       "kind": "capture",
-      "sha256": "f8b1d5bbd4885e28bca890a1143bef8ce04ece95149cff39298f03fa891dd195",
+      "sha256": "419d56e4f45ead0e155ee7ab6ac6cae36b1fac80d2fe3327b779122d0f8d18c1",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -37,7 +37,7 @@
     {
       "path": "docs/screenshots/gmcm-fishing.png",
       "kind": "capture",
-      "sha256": "148519fc70b4f55a3ef619e467ab7f6a18af58245fc36af7b8a27f311313825e",
+      "sha256": "112ecfd82c347f36ed6c81b4473f91e82e85f6619e350d331edcbb60b475c02a",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -53,7 +53,7 @@
     {
       "path": "docs/screenshots/gmcm-settings.png",
       "kind": "capture",
-      "sha256": "db02594c2e557c54d351c15eda44349ade86f1fd2ddb38ab46669ee4dc3d3620",
+      "sha256": "0962751f2e8889d21e3a0c848645e6dccb22cf8e3985f771d2add8a53260a987",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -69,7 +69,7 @@
     {
       "path": "docs/screenshots/harder-fishing.png",
       "kind": "capture",
-      "sha256": "15e35aaf6510c22047b16fa67c7525acd999c16a43d3788eba60d9bbe11a140d",
+      "sha256": "ddc7fcfe453d4a8808ab05173a470a65fabfe3a079c4a9d74a502401b29b477a",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -85,7 +85,7 @@
     {
       "path": "docs/screenshots/ledger-fish.png",
       "kind": "capture",
-      "sha256": "e4381cf4705df7c9a80d1fad926d0877a092ae3756649ae5c7eb0d70f3f045e5",
+      "sha256": "4c43dff4912cfb4b6634370f8d02e4c23782c01054cc6d575b17d6f4fe8eb385",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -96,12 +96,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Fish rows show difficulty ranges and level needs; one long name is shortened with an ellipsis."
+      "note": "Fish rows including Son of Crimsonfish in full, with difficulty ranges and level needs."
     },
     {
       "path": "docs/screenshots/ledger-tea.png",
       "kind": "capture",
-      "sha256": "8141972514884eca3b4ce4d29a09ffc8b5eec6773a59edbda730156f3980c761",
+      "sha256": "e1a864e7d0f864e047c4f6dcd6f9937fe323c5df29b92c47e7ec8874fcd54fd4",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -117,7 +117,7 @@
     {
       "path": "docs/screenshots/tea-bush-growth.png",
       "kind": "capture",
-      "sha256": "e3213496458bf48365cf46d9752d0558d2c480e18e14c64448cee4bb1f32d02a",
+      "sha256": "69215cb6e422a0c836adb0718430357bd8e40d88230b72b16419fccd90bef218",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",

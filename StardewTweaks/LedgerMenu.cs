@@ -112,7 +112,7 @@ public sealed class LedgerMenu : IClickableMenu
 
     private void Layout()
     {
-        this.width = Math.Min(1040, Game1.uiViewport.Width - 64);
+        this.width = Math.Min(1150, Game1.uiViewport.Width - 64);
         this.height = Math.Min(820, Game1.uiViewport.Height - 64);
         Vector2 origin = Utility.getTopLeftPositionForCenteringOnScreen(this.width, this.height);
         this.xPositionOnScreen = (int)origin.X;
