@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-23
+
 ### Fixed
 
 - The catch summary now appears after a fishing minigame catch.

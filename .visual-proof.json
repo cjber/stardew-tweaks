@@ -1,27 +1,27 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "baa98581a32932b4a783cf397cd60580b13b1373b27955708c5eabc28d6c4ac5",
-  "digest_scheme": 3,
-  "source_commit": "e5067e8933313d16882c7ff206eeb37bafe29de7",
+  "input_digest": "1516f8f5693881c8dcaac96eb6fa6bbf942adcf734db3db5bd2c711fa1a3a205",
+  "digest_scheme": 4,
+  "source_commit": "eba515a59721e29a25a4cf84ccac70fa5ebd4cad",
   "capture": {
     "script": "scripts/capture.sh",
     "where": "local",
-    "finished_at": "2026-12-23T00:04:11Z"
+    "finished_at": "2026-12-25T02:44:23Z"
   },
   "review": {
-    "reviewer": "model:claude-sonnet-5-6",
-    "reviewed_at": "2026-12-23T00:04:22Z",
+    "reviewer": "model:claude-opus-5-6",
+    "reviewed_at": "2026-12-25T02:45:57Z",
     "coverage": {
       "verdict": "pass",
-      "note": "The gallery shows tea growth, fishing, catch feedback, both ledger tabs and settings."
+      "note": "Tea growth, the fishing minigame, the catch message, both ledger tabs and both ends of the settings page are shown."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/catch-summary.png",
       "kind": "capture",
-      "sha256": "419d56e4f45ead0e155ee7ab6ac6cae36b1fac80d2fe3327b779122d0f8d18c1",
+      "sha256": "9054b72c54d887150e822e4f5cfe8e30ec8f2d7b9147534f600f23d7a7590fa6",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -32,12 +32,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Octopus popup with the difficulty and level line under it."
+      "note": "An Octopus catch with the message \"difficulty 137, needs fishing level 6\" readable above the toolbar."
     },
     {
       "path": "docs/screenshots/gmcm-fishing.png",
       "kind": "capture",
-      "sha256": "112ecfd82c347f36ed6c81b4473f91e82e85f6619e350d331edcbb60b475c02a",
+      "sha256": "e86533cd68213f00e202fcead9aaafcf76ff372daf758ce00fa079e993510827",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -48,12 +48,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Fishing limits, exclusions, feedback, ledger key and the menu actions fit in frame."
+      "note": "End of the settings page: level rules, excluded fish, catch summary and ledger key."
     },
     {
       "path": "docs/screenshots/gmcm-settings.png",
       "kind": "capture",
-      "sha256": "0962751f2e8889d21e3a0c848645e6dccb22cf8e3985f771d2add8a53260a987",
+      "sha256": "d4ae62f83ca7de6a8d8d0fb4586fbb3fa2cea3ef7a1dd864a380d111a2e6c862",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -64,12 +64,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Tea, fishing, bite time and difficulty settings read clearly."
+      "note": "Top of the settings page: tea growth, fishing, bite time and difficulty, all inside the panel."
     },
     {
       "path": "docs/screenshots/harder-fishing.png",
       "kind": "capture",
-      "sha256": "ddc7fcfe453d4a8808ab05173a470a65fabfe3a079c4a9d74a502401b29b477a",
+      "sha256": "789641caa22dfe4d36f20ac154e9b57fff4db05322acffb9cc7c000af75508bb",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -80,12 +80,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The fishing bar is visible beside the dock."
+      "note": "The fishing bar with a fish on the line, clear of the player and the clock."
     },
     {
       "path": "docs/screenshots/ledger-fish.png",
       "kind": "capture",
-      "sha256": "4c43dff4912cfb4b6634370f8d02e4c23782c01054cc6d575b17d6f4fe8eb385",
+      "sha256": "7afbd5fc268a9f6ae9680018d94921f2b05107a0a1ee26c38b518bd7005d54cf",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -96,12 +96,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Fish rows including Son of Crimsonfish in full, with difficulty ranges and level needs."
+      "note": "Seven fish rows with difficulty ranges; levels above the player are red and nothing is cut off."
     },
     {
       "path": "docs/screenshots/ledger-tea.png",
       "kind": "capture",
-      "sha256": "e1a864e7d0f864e047c4f6dcd6f9937fe323c5df29b92c47e7ec8874fcd54fd4",
+      "sha256": "b42809437e1fb309029fe371efe1c06bd46c720744e679b095f8010ca5f28548",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -112,12 +112,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Plantings with tiles and days to maturity or ready state."
+      "note": "Seven tea bush rows with tile and days left, four ready to pick in the summary line."
     },
     {
       "path": "docs/screenshots/tea-bush-growth.png",
       "kind": "capture",
-      "sha256": "69215cb6e422a0c836adb0718430357bd8e40d88230b72b16419fccd90bef218",
+      "sha256": "fafda7e9d306d81406290c6d98a835be641447b2621e6389c3f03afb60a63fd4",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -128,7 +128,7 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Two rows of bushes at increasing growth stages."
+      "note": "Two rows of tea bushes from sapling to full leaf along a farm path, with a potted bush at the end."
     },
     {
       "path": "media/icon-400.png",
@@ -137,7 +137,7 @@
       "checks": {
         "LOOK-10": "pass"
       },
-      "note": "The pixel art silhouette reads clearly at thumbnail size."
+      "note": "A tea bush in clean pixel art on a plain dark ground, clear at thumbnail size."
     }
   ]
 }

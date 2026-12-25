@@ -8,6 +8,9 @@ public readonly record struct Column(int X, int Width);
 /// <summary>Sizes the ledger's row columns from the room a row has, so a narrow window or a large UI scale never overflows.</summary>
 public static class LedgerLayout
 {
+    /// <summary>The widest the ledger menu gets.</summary>
+    public const int MaxWidth = 1150;
+
     /// <summary>Space taken by the item icon at the start of a row.</summary>
     public const int IconWidth = 88;
 
