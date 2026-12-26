@@ -1,17 +1,17 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "1516f8f5693881c8dcaac96eb6fa6bbf942adcf734db3db5bd2c711fa1a3a205",
+  "input_digest": "97427e73c3a0218d5c811685390ad52c9b7d8a39094dddb46e36d8510f340aaf",
   "digest_scheme": 4,
-  "source_commit": "eba515a59721e29a25a4cf84ccac70fa5ebd4cad",
+  "source_commit": "6ec9a685c2b86191427ce33b0268066fa7cdb3bd",
   "capture": {
     "script": "scripts/capture.sh",
     "where": "local",
-    "finished_at": "2026-12-25T02:44:23Z"
+    "finished_at": "2026-12-26T20:41:35Z"
   },
   "review": {
     "reviewer": "model:claude-opus-5-6",
-    "reviewed_at": "2026-12-25T02:45:57Z",
+    "reviewed_at": "2026-12-26T20:41:57Z",
     "coverage": {
       "verdict": "pass",
       "note": "Tea growth, the fishing minigame, the catch message, both ledger tabs and both ends of the settings page are shown."
@@ -21,7 +21,7 @@
     {
       "path": "docs/screenshots/catch-summary.png",
       "kind": "capture",
-      "sha256": "9054b72c54d887150e822e4f5cfe8e30ec8f2d7b9147534f600f23d7a7590fa6",
+      "sha256": "67cd309873f75f74868380248aec9fd3e6b77d902c35e0a99b67e11e145101a2",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -37,7 +37,7 @@
     {
       "path": "docs/screenshots/gmcm-fishing.png",
       "kind": "capture",
-      "sha256": "e86533cd68213f00e202fcead9aaafcf76ff372daf758ce00fa079e993510827",
+      "sha256": "f028d047abbb6d511dd9f8bf88953f63a79abe05f614ec6cee8276f03c2420be",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -53,7 +53,7 @@
     {
       "path": "docs/screenshots/gmcm-settings.png",
       "kind": "capture",
-      "sha256": "d4ae62f83ca7de6a8d8d0fb4586fbb3fa2cea3ef7a1dd864a380d111a2e6c862",
+      "sha256": "4c04792ba135f9b38b5b73b3ee0f783394fdf6ad29b62415248938a9804b60ee",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -69,7 +69,7 @@
     {
       "path": "docs/screenshots/harder-fishing.png",
       "kind": "capture",
-      "sha256": "789641caa22dfe4d36f20ac154e9b57fff4db05322acffb9cc7c000af75508bb",
+      "sha256": "d79fbac8c2624b0c6cb892f23c8909537d8ebfdb1319945c7c18a0de125b6373",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -85,7 +85,7 @@
     {
       "path": "docs/screenshots/ledger-fish.png",
       "kind": "capture",
-      "sha256": "7afbd5fc268a9f6ae9680018d94921f2b05107a0a1ee26c38b518bd7005d54cf",
+      "sha256": "edbfe359026e0e5187b36e08775cebc3cecaf179c63d02461dd5059d2af3afe2",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -101,7 +101,7 @@
     {
       "path": "docs/screenshots/ledger-tea.png",
       "kind": "capture",
-      "sha256": "b42809437e1fb309029fe371efe1c06bd46c720744e679b095f8010ca5f28548",
+      "sha256": "d799c8d98c1655faf09e42a0f5648f1c31559870b0c7a68fe429309eee330dcc",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -112,12 +112,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Seven tea bush rows with tile and days left, four ready to pick in the summary line."
+      "note": "Seven tea bush rows on the farm, in the farmhouse and in Cindersap Forest, each with its own place name, tile and status."
     },
     {
       "path": "docs/screenshots/tea-bush-growth.png",
       "kind": "capture",
-      "sha256": "fafda7e9d306d81406290c6d98a835be641447b2621e6389c3f03afb60a63fd4",
+      "sha256": "7fc2f76d17e9285071afcfca20c46f8bab757cab01bc9075111d533e6a6eb3ff",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -128,7 +128,7 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Two rows of tea bushes from sapling to full leaf along a farm path, with a potted bush at the end."
+      "note": "Two rows of tea bushes from sapling to full leaf along a farm path, with a potted bush at the end just touching the journal icon."
     },
     {
       "path": "media/icon-400.png",
