@@ -249,7 +249,7 @@ public sealed class CaptureMod : Mod
     private void CheckTeaPlaces()
     {
         int daysPlayed = (int)Game1.stats.DaysPlayed;
-        var tile = new Vector2(3, 3);
+        var tile = new Vector2(3, 5);
         Farm farm = Game1.getFarm();
         farm.buildStructure("Cabin", new Vector2(40, 20), Game1.player, out Building cabinBuilding, true, true);
         GameLocation cabinIndoors = cabinBuilding.GetIndoors();
@@ -266,7 +266,6 @@ public sealed class CaptureMod : Mod
             cabin.CreateFarmhand();
         Farmer owner = cabin.owner ?? throw new InvalidOperationException("cabin has no owner");
         owner.Name = "Robin";
-        owner.displayName = "Robin";
         owner.isCustomized.Value = true;
         this.CheckTeaPlace(cabinIndoors, tile, "Claimed cabin", "Robin's cabin", daysPlayed);
 
@@ -279,7 +278,8 @@ public sealed class CaptureMod : Mod
         this.OpenLedger("tea");
         object tea = Member(Game1.activeClickableMenu, "tea");
         object line = ((System.Collections.IEnumerable)tea).Cast<object>().Single();
-        string label = Member(line, "Place").ToString() ?? string.Empty;
+        string label = $"{Member(line, "Place")}, {Member(line, "Tile")}";
+        expected += ", Tile 3, 5";
         Game1.exitActiveMenu();
         this.RemoveTeaAt(location, tile);
         this.Monitor.Log($"smoke tea place {name}: {label}", LogLevel.Info);

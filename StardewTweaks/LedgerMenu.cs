@@ -7,6 +7,7 @@ using Microsoft.Xna.Framework.Input;
 using StardewModdingAPI;
 using StardewTweaks.Core;
 using StardewValley;
+using StardewValley.Buildings;
 using StardewValley.Locations;
 using StardewValley.Menus;
 using StardewValley.Objects;
@@ -113,15 +114,18 @@ public sealed class LedgerMenu : IClickableMenu
     // DisplayName falls back to the parent location, which calls every building interior the farm.
     private static string PlaceName(Func<string, string> text, GameLocation location)
     {
-        if (location.DisplayName != location.GetParentLocation()?.DisplayName)
+        GameLocation? parent = location.GetParentLocation();
+        if (location.DisplayName != parent?.DisplayName)
             return location.DisplayName;
         if (location is Cabin { owner: { isUnclaimedFarmhand: false } owner })
-            return ModText.LedgerTeaCabin(text, owner.displayName);
+            return ModText.LedgerTeaCabin(text, owner.Name);
         // The game's own building name for the farmhouse is never translated.
-        if (location is FarmHouse and not Cabin)
+        if (location.Name == "FarmHouse")
             return text(ModText.LedgerTeaFarmhouseKey);
-        string? building = TokenParser.ParseText(location.ParentBuilding?.GetData()?.Name);
-        return string.IsNullOrEmpty(building) ? location.DisplayName : building;
+        // Looked up through the parent because the game does not sync GameLocation.ParentBuilding to co-op clients.
+        Building? building = parent?.buildings.FirstOrDefault(candidate => candidate.GetIndoors() == location);
+        string? buildingName = TokenParser.ParseText(building?.GetData()?.Name);
+        return string.IsNullOrEmpty(buildingName) ? location.DisplayName : buildingName;
     }
 
     public override void gameWindowSizeChanged(Rectangle oldBounds, Rectangle newBounds) => this.Layout();
