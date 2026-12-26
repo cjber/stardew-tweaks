@@ -7,9 +7,11 @@ using Microsoft.Xna.Framework.Input;
 using StardewModdingAPI;
 using StardewTweaks.Core;
 using StardewValley;
+using StardewValley.Locations;
 using StardewValley.Menus;
 using StardewValley.Objects;
 using StardewValley.TerrainFeatures;
+using StardewValley.TokenizableStrings;
 
 namespace StardewTweaks;
 
@@ -101,11 +103,25 @@ public sealed class LedgerMenu : IClickableMenu
                 TeaStage stage = Ledger.ClassifyTea(age, speed, bush.readyForHarvest(), canBloom);
                 string status = ModText.LedgerTeaStatus(text, stage, Ledger.DaysToMature(age, speed), Ledger.DaysUntilLeaves(Game1.dayOfMonth));
                 Point tile = bushTile.ToPoint();
-                lines.Add(new TeaLine(location.DisplayName, ModText.LedgerTeaTile(text, tile.X, tile.Y), status, stage));
+                lines.Add(new TeaLine(PlaceName(text, location), ModText.LedgerTeaTile(text, tile.X, tile.Y), status, stage));
             }
             return true;
         });
         return lines;
+    }
+
+    // DisplayName falls back to the parent location, which calls every building interior the farm.
+    private static string PlaceName(Func<string, string> text, GameLocation location)
+    {
+        if (location.DisplayName != location.GetParentLocation()?.DisplayName)
+            return location.DisplayName;
+        if (location is Cabin { owner: { isUnclaimedFarmhand: false } owner })
+            return ModText.LedgerTeaCabin(text, owner.displayName);
+        // The game's own building name for the farmhouse is never translated.
+        if (location is FarmHouse and not Cabin)
+            return text(ModText.LedgerTeaFarmhouseKey);
+        string? building = TokenParser.ParseText(location.ParentBuilding?.GetData()?.Name);
+        return string.IsNullOrEmpty(building) ? location.DisplayName : building;
     }
 
     public override void gameWindowSizeChanged(Rectangle oldBounds, Rectangle newBounds) => this.Layout();

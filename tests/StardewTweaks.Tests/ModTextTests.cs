@@ -183,4 +183,11 @@ public class ModTextTests
         Assert.Equal("Tile 12, 34", ModText.LedgerTeaTile(Translate, 12, 34));
         Assert.Equal("Tea bushes planted: 3. Ready to pick: 1.", ModText.LedgerTeaSummary(Translate, 3, 1));
     }
+
+    [Fact]
+    public void Ledger_tea_places_name_the_farmhouse_and_cabin_owner()
+    {
+        Assert.Equal("Farmhouse", Translate(ModText.LedgerTeaFarmhouseKey));
+        Assert.Equal("Robin's cabin", ModText.LedgerTeaCabin(Translate, "Robin"));
+    }
 }

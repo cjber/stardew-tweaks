@@ -76,6 +76,8 @@ public static class ModText
     public const string LedgerDaysOneKey = "ledger.days.one";
     public const string LedgerDaysOtherKey = "ledger.days.other";
     public const string LedgerTeaTileKey = "ledger.tea.tile";
+    public const string LedgerTeaFarmhouseKey = "ledger.tea.farmhouse";
+    public const string LedgerTeaCabinKey = "ledger.tea.cabin";
     public const string LedgerFishCaughtKey = "ledger.fish.caught";
     public const string LedgerFishNotCaughtKey = "ledger.fish.not-caught";
     public const string LedgerTeaSummaryKey = "ledger.tea.summary";
@@ -160,6 +162,8 @@ public static class ModText
         LedgerDaysOneKey,
         LedgerDaysOtherKey,
         LedgerTeaTileKey,
+        LedgerTeaFarmhouseKey,
+        LedgerTeaCabinKey,
         LedgerFishCaughtKey,
         LedgerFishNotCaughtKey,
         LedgerTeaSummaryKey,
@@ -306,6 +310,12 @@ public static class ModText
     public static string LedgerTeaTile(Func<string, string> translate, int x, int y)
     {
         return Format(translate(LedgerTeaTileKey), ("x", Number(x)), ("y", Number(y)));
+    }
+
+    /// <summary>A claimed cabin named for its owner.</summary>
+    public static string LedgerTeaCabin(Func<string, string> translate, string owner)
+    {
+        return Format(translate(LedgerTeaCabinKey), ("owner", owner));
     }
 
     /// <summary>A day count with its singular or plural noun.</summary>

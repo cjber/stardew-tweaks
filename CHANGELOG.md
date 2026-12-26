@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- The tea bush ledger names the building a bush is in, such as the farmhouse, greenhouse, a shed or a player's cabin, instead of calling them all the farm.
+
 ## [1.1.1] - 2026-12-23
 
 ### Fixed
