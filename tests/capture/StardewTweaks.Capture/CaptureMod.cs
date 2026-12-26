@@ -7,6 +7,8 @@ using Microsoft.Xna.Framework;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
+using StardewValley.Buildings;
+using StardewValley.Locations;
 using StardewValley.Menus;
 using StardewValley.TerrainFeatures;
 using StardewValley.Tools;
@@ -182,6 +184,7 @@ public sealed class CaptureMod : Mod
             throw new InvalidOperationException("Catfish entry not found in Data/Fish");
 
         this.CheckPottedTea();
+        this.CheckTeaPlaces();
     }
 
     /// <summary>
@@ -207,27 +210,81 @@ public sealed class CaptureMod : Mod
             Game1.currentSeason = item.Season;
             Game1.dayOfMonth = 22;
             var tile = new Vector2(3, 3);
-            location.objects.Remove(tile);
-            location.largeTerrainFeatures.RemoveWhere(f => f.Tile == tile);
-            var bush = new Bush(tile, Bush.greenTeaBush, location, daysPlayed - 25);
+            Bush bush;
             if (item.Pot)
             {
-                var pot = new StardewValley.Objects.IndoorPot(tile) { Location = location };
-                pot.bush.Value = bush;
-                bush.Location = location;
-                location.objects.Add(tile, pot);
-                pot.DayUpdate();
+                bush = this.PlacePottedTea(location, tile, daysPlayed - 25);
             }
             else
             {
+                this.RemoveTeaAt(location, tile);
+                bush = new Bush(tile, Bush.greenTeaBush, location, daysPlayed - 25);
                 location.largeTerrainFeatures.Add(bush);
                 bush.dayUpdate();
             }
             this.Monitor.Log($"smoke pot {item.Place} {item.Season} pot={item.Pot} inBloom={bush.inBloom()} ready={bush.readyForHarvest()} offset={bush.tileSheetOffset.Value} season={location.GetSeason()} greenhouse={location.IsGreenhouse} outdoors={location.IsOutdoors}", LogLevel.Info);
             this.Monitor.Log($"smoke pot ledger {this.LedgerTeaStages()}", LogLevel.Info);
-            location.objects.Remove(tile);
-            location.largeTerrainFeatures.RemoveWhere(f => f.Tile == tile);
+            this.RemoveTeaAt(location, tile);
         }
+    }
+
+    private Bush PlacePottedTea(GameLocation location, Vector2 tile, int datePlanted)
+    {
+        this.RemoveTeaAt(location, tile);
+        var bush = new Bush(tile, Bush.greenTeaBush, location, datePlanted);
+        var pot = new StardewValley.Objects.IndoorPot(tile) { Location = location };
+        pot.bush.Value = bush;
+        bush.Location = location;
+        location.objects.Add(tile, pot);
+        pot.DayUpdate();
+        return bush;
+    }
+
+    private void RemoveTeaAt(GameLocation location, Vector2 tile)
+    {
+        location.objects.Remove(tile);
+        location.largeTerrainFeatures.RemoveWhere(f => f.Tile == tile);
+    }
+
+    private void CheckTeaPlaces()
+    {
+        int daysPlayed = (int)Game1.stats.DaysPlayed;
+        var tile = new Vector2(3, 5);
+        Farm farm = Game1.getFarm();
+        farm.buildStructure("Cabin", new Vector2(40, 20), Game1.player, out Building cabinBuilding, true, true);
+        GameLocation cabinIndoors = cabinBuilding.GetIndoors();
+        farm.buildStructure("Shed", new Vector2(50, 20), Game1.player, out Building shedBuilding, true, true);
+        GameLocation shedIndoors = shedBuilding.GetIndoors();
+
+        this.CheckTeaPlace(farm, tile, "Farm", "Juniper Farm", daysPlayed);
+        this.CheckTeaPlace(Game1.getLocationFromName("FarmHouse"), tile, "Farmhouse", "Farmhouse", daysPlayed);
+        this.CheckTeaPlace(Game1.getLocationFromName("Greenhouse"), tile, "Greenhouse", "Greenhouse", daysPlayed);
+        this.CheckTeaPlace(cabinIndoors, tile, "Cabin", "Cabin", daysPlayed);
+
+        Cabin cabin = (Cabin)cabinIndoors;
+        if (cabin.owner is null)
+            cabin.CreateFarmhand();
+        Farmer owner = cabin.owner ?? throw new InvalidOperationException("cabin has no owner");
+        owner.Name = "Robin";
+        owner.isCustomized.Value = true;
+        this.CheckTeaPlace(cabinIndoors, tile, "Claimed cabin", "Robin's cabin", daysPlayed);
+
+        this.CheckTeaPlace(shedIndoors, tile, "Shed", "Shed", daysPlayed);
+    }
+
+    private void CheckTeaPlace(GameLocation location, Vector2 tile, string name, string expected, int daysPlayed)
+    {
+        this.PlacePottedTea(location, tile, daysPlayed - 25);
+        this.OpenLedger("tea");
+        object tea = Member(Game1.activeClickableMenu, "tea");
+        object line = ((System.Collections.IEnumerable)tea).Cast<object>().Single();
+        string label = $"{Member(line, "Place")}, {Member(line, "Tile")}";
+        expected += ", Tile 3, 5";
+        Game1.exitActiveMenu();
+        this.RemoveTeaAt(location, tile);
+        this.Monitor.Log($"smoke tea place {name}: {label}", LogLevel.Info);
+        if (label != expected)
+            throw new InvalidOperationException($"tea place in {name} was '{label}', expected '{expected}'");
     }
 
     private string LedgerTeaStages()
@@ -320,12 +377,16 @@ public sealed class CaptureMod : Mod
             case 12:
                 this.TakeScreenshot("ledger-fish");
                 this.OpenLedger("tea");
+                // Scroll to the end so the farm, farmhouse and forest rows show together.
+                int teaRows = ((System.Collections.ICollection)Member(Game1.activeClickableMenu, "tea")).Count;
+                for (int i = 0; i < teaRows; i++)
+                    Game1.activeClickableMenu.receiveScrollWheelAction(-1);
                 this.Next(1.5);
                 break;
             case 13:
-                // Eight in soil, one in a pot and three in the forest.
-                if (Member(Game1.activeClickableMenu, "tea") is not System.Collections.ICollection { Count: 12 })
-                    throw new InvalidOperationException("Expected 12 tea bushes in the ledger.");
+                // Eight in soil, one potted outdoors, one potted in the farmhouse and three in the forest.
+                if (Member(Game1.activeClickableMenu, "tea") is not System.Collections.ICollection { Count: 13 })
+                    throw new InvalidOperationException("Expected 13 tea bushes in the ledger.");
                 this.TakeScreenshot("ledger-tea");
                 this.Monitor.Log("capture complete", LogLevel.Info);
                 this.Next(2);
@@ -661,6 +722,7 @@ public sealed class CaptureMod : Mod
         }
         foreach (Bush bush in Game1.getFarm().terrainFeatures.Values.OfType<Bush>().Where(bush => bush.size.Value == Bush.greenTeaBush && daysPlayed - bush.datePlanted.Value == 5))
             bush.tileSheetOffset.Value = 1;
+        this.PlacePottedTea(Game1.getLocationFromName("FarmHouse"), new Vector2(5, 7), daysPlayed - 5).tileSheetOffset.Value = 1;
     }
 
     private void OpenLedger(string page)

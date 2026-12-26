@@ -78,5 +78,7 @@
   "ledger.fish.level-any": "Any level",
   "ledger.days.one": "{{days}} day",
   "ledger.days.other": "{{days}} days",
-  "ledger.tea.tile": "Tile {{x}}, {{y}}"
+  "ledger.tea.tile": "Tile {{x}}, {{y}}",
+  "ledger.tea.farmhouse": "Farmhouse",
+  "ledger.tea.cabin": "{{owner}}'s cabin"
 }
