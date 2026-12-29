@@ -111,6 +111,10 @@ Use Generic Mod Config Menu in game, or edit `Mods/StardewTweaks/config.json` wi
 
 *The lower fishing settings in Generic Mod Config Menu, with the fishing level options, excluded fish list, catch summary switch and ledger key.*
 
+## Languages
+
+The mod is available in English, French, German, Hungarian, Italian, Japanese, Korean, Brazilian Portuguese, Russian, Simplified Chinese, Spanish and Turkish. All languages except English are machine translated. Corrections are welcome.
+
 ## Compatibility
 
 Needs Stardew Valley 1.6.15 and SMAPI 4.5.2 or later. Generic Mod Config Menu is optional.

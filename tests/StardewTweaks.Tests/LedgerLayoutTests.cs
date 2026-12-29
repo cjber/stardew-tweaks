@@ -23,10 +23,49 @@ public class LedgerLayoutTests
     [MemberData(nameof(RowWidths))]
     public void TeaColumnsFitTheRowWithoutOverlap(int rowWidth) => AssertFits(rowWidth, LedgerLayout.TeaWeights);
 
-    // "Son of Crimsonfish", the longest fish name, needs 326 px.
+    // Widths measured with the game's dialogue font for names and small font for the other cells.
     [Fact]
-    public void WidestNameColumnFitsTheLongestFishName() =>
-        Assert.True(LedgerLayout.Split(WidestRow, LedgerLayout.FishWeights)[0].Width >= 326);
+    public void EnglishFishKeepTheUsualColumnPositions()
+    {
+        Column[] original = LedgerLayout.Split(WidestRow, LedgerLayout.FishWeights);
+        FishColumns columns = LedgerLayout.FitFish(WidestRow, 326, 238, 244);
+        Assert.Equal(new FishColumns(original[0], original[1], original[2]), columns);
+    }
+
+    [Theory]
+    [InlineData(244, 296, 220, false)] // German
+    [InlineData(377, 295, 217, true)]  // Japanese
+    [InlineData(377, 295, 206, false)] // Exact fit
+    public void FullWidthFitsTranslatedTextAtNormalSize(int name, int difficulty, int level, bool stacked)
+    {
+        FishColumns columns = LedgerLayout.FitFish(WidestRow, name, difficulty, level);
+        Assert.Equal(stacked, columns.Stacked);
+        Assert.True(columns.Name.Width >= name);
+        Assert.True(columns.Difficulty.Width >= difficulty);
+        Assert.True(columns.Level.Width >= level);
+        Assert.True(columns.Name.X + columns.Name.Width + LedgerLayout.Gutter <= columns.Difficulty.X);
+        if (stacked)
+            Assert.Equal(columns.Difficulty, columns.Level);
+        else
+            Assert.True(columns.Difficulty.X + columns.Difficulty.Width + LedgerLayout.Gutter <= columns.Level.X);
+        Assert.Equal(WidestRow, columns.Level.X + columns.Level.Width);
+    }
+
+    [Theory]
+    [MemberData(nameof(RowWidths))]
+    public void NarrowWindowsKeepBothLinesInsideTheRow(int rowWidth)
+    {
+        FishColumns columns = LedgerLayout.FitFish(rowWidth, 377, 295, 217);
+        Assert.True(columns.Stacked);
+        Assert.Equal(LedgerLayout.IconWidth, columns.Name.X);
+        Assert.Equal(columns.Difficulty, columns.Level);
+        Assert.True(columns.Name.X + columns.Name.Width + LedgerLayout.Gutter <= columns.Difficulty.X);
+        Assert.Equal(rowWidth, columns.Level.X + columns.Level.Width);
+        Assert.Equal(1f, columns.Name.ScaleFor(80));
+        Assert.Equal(1f, columns.Level.ScaleFor(80));
+        Assert.InRange(377 * columns.Name.ScaleFor(377), 1, columns.Name.Width);
+        Assert.InRange(295 * columns.Difficulty.ScaleFor(295), 1, columns.Difficulty.Width);
+    }
 
     [Fact]
     public void ColumnsGrowWithTheRow()

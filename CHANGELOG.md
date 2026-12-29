@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- Machine translations for French, German, Hungarian, Italian, Japanese, Korean, Brazilian Portuguese, Russian, Simplified Chinese, Spanish and Turkish.
+
 ### Fixed
 
 - The tea bush ledger names the building a bush is in, such as the farmhouse, greenhouse, a shed or a player's cabin, instead of calling them all the farm.

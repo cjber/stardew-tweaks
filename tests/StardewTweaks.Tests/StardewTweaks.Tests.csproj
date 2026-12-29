@@ -13,6 +13,6 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../../Core/*.cs" Link="Core/%(Filename)%(Extension)" />
-    <Content Include="../../StardewTweaks/i18n/default.json" Link="i18n/default.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../StardewTweaks/i18n/default.json;../../StardewTweaks/i18n/de.json" Link="i18n/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
