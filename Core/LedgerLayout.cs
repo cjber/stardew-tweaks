@@ -3,7 +3,15 @@ using System;
 namespace StardewTweaks.Core;
 
 /// <summary>A horizontal span inside a ledger row.</summary>
-public readonly record struct Column(int X, int Width);
+public readonly record struct Column(int X, int Width)
+{
+    public float ScaleFor(float textWidth) => textWidth > Width ? Width / textWidth : 1f;
+}
+
+public readonly record struct FishColumns(Column Name, Column Difficulty, Column Level)
+{
+    public bool Stacked => Difficulty.X == Level.X;
+}
 
 /// <summary>Sizes the ledger's row columns from the room a row has, so a narrow window or a large UI scale never overflows.</summary>
 public static class LedgerLayout
@@ -22,6 +30,27 @@ public static class LedgerLayout
 
     /// <summary>Tea row: place and tile, status.</summary>
     public static readonly int[] TeaWeights = { 5, 6 };
+
+    /// <summary>Keep the usual columns where possible, sharing the right column across two lines when needed.</summary>
+    public static FishColumns FitFish(int rowWidth, int name, int difficulty, int level)
+    {
+        int room = Math.Max(0, rowWidth - IconWidth - 2 * Gutter);
+        if (name + difficulty + level > room)
+        {
+            Column[] pair = Split(rowWidth, new[] { name, Math.Max(difficulty, level) });
+            return new FishColumns(pair[0], pair[1], pair[1]);
+        }
+
+        Column[] preferred = Split(rowWidth, FishWeights);
+        int nameWidth = Math.Clamp(preferred[0].Width, name, room - difficulty - level);
+        int difficultyWidth = Math.Clamp(preferred[1].Width, difficulty, room - nameWidth - level);
+        int difficultyX = IconWidth + nameWidth + Gutter;
+        int levelX = difficultyX + difficultyWidth + Gutter;
+        return new FishColumns(
+            new Column(IconWidth, nameWidth),
+            new Column(difficultyX, difficultyWidth),
+            new Column(levelX, room - nameWidth - difficultyWidth));
+    }
 
     /// <summary>
     /// Split what is left of a row of <paramref name="rowWidth"/> after the icon into columns sized by

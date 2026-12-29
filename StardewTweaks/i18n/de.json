@@ -67,7 +67,7 @@
   "ledger.fish.not-caught": "Nicht gefangen",
   "ledger.tea.summary": "Teesträucher: {{count}}. Erntereif: {{ready}}.",
   "ledger.tea.empty": "Noch keine Teesträucher gepflanzt.",
-  "ledger.tea.growing": "Ausgewachsen in {{days}}",
+  "ledger.tea.growing": "Noch {{days}} bis ausgewachsen",
   "ledger.tea.mature": "Blätter am 22. (noch {{days}})",
   "ledger.tea.picked": "Diese Saison keine Blätter mehr",
   "ledger.tea.regrowing": "Morgen wachsen Blätter nach",

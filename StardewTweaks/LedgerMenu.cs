@@ -24,7 +24,7 @@ public enum LedgerPage
 }
 
 /// <summary>One fish line, ready to draw.</summary>
-internal sealed record FishLine(Item Item, string Name, string Difficulty, string Level, bool CanBite, bool Caught);
+internal sealed record FishLine(Item Item, string Name, string Difficulty, string Level, bool CanBite, bool Caught, string CaughtText);
 
 /// <summary>One tea bush line, ready to draw.</summary>
 internal sealed record TeaLine(string Place, string Tile, string Status, TeaStage Stage);
@@ -51,6 +51,7 @@ public sealed class LedgerMenu : IClickableMenu
     private readonly ClickableTextureComponent upArrow = new ClickableTextureComponent(Rectangle.Empty, Game1.mouseCursors, new Rectangle(421, 459, 11, 12), 4f);
     private readonly ClickableTextureComponent downArrow = new ClickableTextureComponent(Rectangle.Empty, Game1.mouseCursors, new Rectangle(421, 472, 11, 12), 4f);
     private LedgerPage page;
+    private FishColumns fishColumns;
     private int scroll;
     private int visibleRows;
 
@@ -66,13 +67,15 @@ public sealed class LedgerMenu : IClickableMenu
             .Select(row =>
             {
                 Item item = ItemRegistry.Create("(O)" + row.Id);
+                bool caught = Game1.player.fishCaught.ContainsKey("(O)" + row.Id);
                 return new FishLine(
                     item,
                     item.DisplayName,
                     ModText.LedgerDifficulty(text, row),
                     ModText.LedgerLevel(text, row, level),
                     row.CanBite(level),
-                    Game1.player.fishCaught.ContainsKey("(O)" + row.Id));
+                    caught,
+                    text(caught ? ModText.LedgerFishCaughtKey : ModText.LedgerFishNotCaughtKey));
             })
             .ToList();
         int harder = fishRows.Count(row => row.IsHarder && ItemRegistry.Exists("(O)" + row.Id));
@@ -145,10 +148,28 @@ public sealed class LedgerMenu : IClickableMenu
         this.fishTab.bounds = new Rectangle(this.teaTab.bounds.X - tabWidth - 12, tabTop, tabWidth, 56);
 
         this.visibleRows = Math.Max(1, (this.height - HeaderHeight - Margin) / RowHeight);
+        this.fishColumns = this.MeasureFishColumns();
         int arrowX = this.xPositionOnScreen + this.width - Margin - 44;
         this.upArrow.bounds = new Rectangle(arrowX, this.yPositionOnScreen + HeaderHeight, 44, 48);
         this.downArrow.bounds = new Rectangle(arrowX, this.yPositionOnScreen + this.height - Margin - 48, 44, 48);
         this.ClampScroll();
+    }
+
+    private int RowWidth => this.width - Margin * 2 - 56;
+
+    private FishColumns MeasureFishColumns()
+    {
+        // All pages share the same widths so scrolling doesn't move the columns.
+        static int Measure(SpriteFont font, string value) => (int)Math.Ceiling(font.MeasureString(value).X);
+        int name = 0, difficulty = 0, level = 0;
+        foreach (FishLine line in this.fish)
+        {
+            name = Math.Max(name, Measure(Game1.dialogueFont, line.Name));
+            name = Math.Max(name, Measure(Game1.smallFont, line.CaughtText));
+            difficulty = Math.Max(difficulty, Measure(Game1.smallFont, line.Difficulty));
+            level = Math.Max(level, Measure(Game1.smallFont, line.Level));
+        }
+        return LedgerLayout.FitFish(this.RowWidth, name, difficulty, level);
     }
 
     private int RowCount => this.page == LedgerPage.Fish ? this.fish.Count : this.tea.Count;
@@ -244,8 +265,7 @@ public sealed class LedgerMenu : IClickableMenu
     private Rectangle RowArea(int index)
     {
         int left = this.xPositionOnScreen + Margin;
-        int rowWidth = this.width - Margin * 2 - 56;
-        return new Rectangle(left, this.yPositionOnScreen + HeaderHeight + index * RowHeight, rowWidth, RowHeight - 6);
+        return new Rectangle(left, this.yPositionOnScreen + HeaderHeight + index * RowHeight, this.RowWidth, RowHeight - 6);
     }
 
     private void DrawRowBackground(SpriteBatch b, Rectangle area, int index)
@@ -262,13 +282,17 @@ public sealed class LedgerMenu : IClickableMenu
             this.DrawRowBackground(b, area, i);
             line.Item.drawInMenu(b, new Vector2(area.X + 8, area.Y + 4), 1f, 1f, 0.9f, StackDrawType.Hide);
 
-            Column[] columns = LedgerLayout.Split(area.Width, LedgerLayout.FishWeights);
-            Column name = columns[0];
-            Utility.drawTextWithShadow(b, Fit(line.Name, Game1.dialogueFont, name.Width), Game1.dialogueFont, new Vector2(area.X + name.X, area.Y + 6), Ink);
-            string caught = this.text(line.Caught ? ModText.LedgerFishCaughtKey : ModText.LedgerFishNotCaughtKey);
-            Utility.drawTextWithShadow(b, Fit(caught, Game1.smallFont, name.Width), Game1.smallFont, new Vector2(area.X + name.X, area.Y + 44), line.Caught ? Good : Faint);
-            Utility.drawTextWithShadow(b, Fit(line.Difficulty, Game1.smallFont, columns[1].Width), Game1.smallFont, new Vector2(area.X + columns[1].X, area.Y + 24), Ink);
-            Utility.drawTextWithShadow(b, Fit(line.Level, Game1.smallFont, columns[2].Width), Game1.smallFont, new Vector2(area.X + columns[2].X, area.Y + 24), line.CanBite ? Good : Bad);
+            FishColumns columns = this.fishColumns;
+            DrawCell(line.Name, Game1.dialogueFont, columns.Name, 6, Ink);
+            DrawCell(line.CaughtText, Game1.smallFont, columns.Name, 44, line.Caught ? Good : Faint);
+            DrawCell(line.Difficulty, Game1.smallFont, columns.Difficulty, columns.Stacked ? 6 : 24, Ink);
+            DrawCell(line.Level, Game1.smallFont, columns.Level, columns.Stacked ? 44 : 24, line.CanBite ? Good : Bad);
+
+            void DrawCell(string value, SpriteFont font, Column column, int y, Color color)
+            {
+                float scale = column.ScaleFor(font.MeasureString(value).X);
+                Utility.drawTextWithShadow(b, value, font, new Vector2(area.X + column.X, area.Y + y), color, scale);
+            }
         }
     }
 

@@ -8,11 +8,11 @@ using Xunit;
 
 public class ModTextTests
 {
-    private static readonly Dictionary<string, string> Defaults = LoadDefaults();
+    private static readonly Dictionary<string, string> Defaults = Load("default");
 
-    private static Dictionary<string, string> LoadDefaults()
+    private static Dictionary<string, string> Load(string locale)
     {
-        string path = Path.Combine(AppContext.BaseDirectory, "i18n", "default.json");
+        string path = Path.Combine(AppContext.BaseDirectory, "i18n", locale + ".json");
         using FileStream stream = File.OpenRead(path);
         using JsonDocument document = JsonDocument.Parse(stream);
         var values = new Dictionary<string, string>();
@@ -168,6 +168,15 @@ public class ModTextTests
         Assert.Equal("Level 5", ModText.LedgerLevel(Translate, harder, 6));
         Assert.Equal("Level 5 (yours is 3)", ModText.LedgerLevel(Translate, harder, 3));
         Assert.Equal("2 of 9 fish are harder. You have caught 4.", ModText.LedgerFishSummary(Translate, 2, 9, 4));
+    }
+
+    [Theory]
+    [InlineData(1, "Noch 1 Tag bis ausgewachsen")]
+    [InlineData(4, "Noch 4 Tage bis ausgewachsen")]
+    public void German_tea_growth_uses_the_day_count_as_written(int days, string expected)
+    {
+        var german = Load("de");
+        Assert.Equal(expected, ModText.LedgerTeaStatus(key => german[key], TeaStage.Growing, days, null));
     }
 
     [Fact]
