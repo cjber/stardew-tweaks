@@ -92,6 +92,10 @@ Use Generic Mod Config Menu in game, or edit `Mods/StardewTweaks/config.json` wi
 - `tweaks_ledger [fish or tea]`: opens the ledger on the Fish or Tea bushes page.
 - `tea_growth_set <speed>`: sets and saves the speed, for example `tea_growth_set 10`. Host only on a co-op farm.
 
+## Languages
+
+The mod is available in English, French, German, Hungarian, Italian, Japanese, Korean, Brazilian Portuguese, Russian, Simplified Chinese, Spanish and Turkish. All languages except English are machine translated. Corrections are welcome.
+
 ## Compatibility
 
 Needs Stardew Valley 1.6.15 and SMAPI 4.5.2 or later. Generic Mod Config Menu is optional. In multiplayer every player needs the mod: tea bush growth uses the host's switch and speed, while fishing settings apply to each player's own fishing. The mod changes bush age and fish data at runtime and never edits your save, so removing it restores vanilla tea growth and fishing.
