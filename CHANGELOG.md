@@ -4,20 +4,17 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-30
+
 ### Added
 
 - Machine translations for French, German, Hungarian, Italian, Japanese, Korean, Brazilian Portuguese, Russian, Simplified Chinese, Spanish and Turkish.
 
 ### Fixed
 
-- The tea bush ledger names the building a bush is in, such as the farmhouse, greenhouse, a shed or a player's cabin, instead of calling them all the farm.
-
-## [1.1.1] - 2026-12-23
-
-### Fixed
-
 - The catch summary now appears after a fishing minigame catch.
 - The fish ledger is wide enough to show "Son of Crimsonfish" in full.
+- The tea bush ledger names the building a bush is in, such as the farmhouse, greenhouse, a shed or a player's cabin, instead of calling them all the farm.
 
 ## [1.1.0] - 2026-12-21
 
